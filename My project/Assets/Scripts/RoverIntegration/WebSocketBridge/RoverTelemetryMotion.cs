@@ -99,7 +99,9 @@ public class RoverTelemetryMotion : MonoBehaviour
         }
         if (bridgeClient == null || !bridgeClient.TelemetryActive ||
             !bridgeClient.hasOdometry || bridgeClient.isLive ||
-            bridgeClient.physicalExecutionEnabled || bridgeClient.telemetrySource != "recorded")
+            bridgeClient.physicalExecutionEnabled ||
+            (bridgeClient.telemetrySource != "recorded" &&
+             bridgeClient.telemetrySource != "recorded_physical_rover"))
         {
             wheelSampleReady = false;
             anchored = false;
