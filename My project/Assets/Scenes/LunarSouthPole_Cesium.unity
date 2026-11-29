@@ -1763,6 +1763,7 @@ Transform:
   - {fileID: 213386537}
   - {fileID: 4528039020061440920}
   - {fileID: 1080039783}
+  - {fileID: 1527879087}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &95470390
@@ -2873,7 +2874,6 @@ RectTransform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 342063265}
-  - {fileID: 1527879087}
   m_Father: {fileID: 991567789}
   m_LocalEulerAnglesHint: {x: 0.452, y: 20.72, z: -2.47}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -3153,17 +3153,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 191432117}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &193010063 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5501402804831757069, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &199494390
 GameObject:
   m_ObjectHideFlags: 0
@@ -5632,6 +5621,22 @@ PrefabInstance:
       propertyPath: m_RaycastTarget
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: terrain
+      value: 
+      objectReference: {fileID: 1686150549}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: warnings
+      value: 
+      objectReference: {fileID: 1686150551}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: obstacles
+      value: 
+      objectReference: {fileID: 1686150550}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: telemetry
+      value: 
+      objectReference: {fileID: 501156039}
     - target: {fileID: 8950798003801355537, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
       propertyPath: m_RaycastTarget
       value: 0
@@ -6168,17 +6173,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &393205286 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8130531558968905422, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &395942232
 GameObject:
   m_ObjectHideFlags: 0
@@ -7830,14 +7824,6 @@ MonoBehaviour:
   useBridgeMode: 1
   rover: {fileID: 1686150544}
   roverRigidbody: {fileID: 1686150546}
-  positionText: {fileID: 1246909299}
-  speedText: {fileID: 1040247432}
-  headingText: {fileID: 193010063}
-  batteryText: {fileID: 1771616441}
-  vrPositionText: {fileID: 345097206}
-  vrSpeedText: {fileID: 4690799}
-  vrHeadingText: {fileID: 2055711926}
-  vrBatteryText: {fileID: 203036721}
   useROSWhenAvailable: 1
 --- !u!114 &501156040
 MonoBehaviour:
@@ -17815,17 +17801,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1015755453}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1024521366 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6062007544594798738, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1026132537
 GameObject:
   m_ObjectHideFlags: 0
@@ -18000,33 +17975,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1036439925}
   m_CullTransparentMesh: 1
---- !u!114 &1040247432 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 114784404867461963, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &1043094238 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4740025144654494988, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1043094240 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6829106556071712956, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1043094238}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &1049105537
 GameObject:
   m_ObjectHideFlags: 0
@@ -21476,17 +21424,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2721356, y: 1.0038302, z: 1.8303342}
   m_Center: {x: 0.11221397, y: 0.42822635, z: -0.032296836}
---- !u!114 &1246909299 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7439642323476497646, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1249723674
 GameObject:
   m_ObjectHideFlags: 0
@@ -26973,9 +26910,9 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1527879086}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.059596483, y: 0.17733562, z: -0.010756758, w: 0.98228544}
+  m_LocalPosition: {x: 0, y: 0, z: 62936.312}
+  m_LocalScale: {x: 0.03, y: 0.029999997, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1918524007}
@@ -26983,11 +26920,11 @@ RectTransform:
   - {fileID: 376860565}
   - {fileID: 679892251}
   - {fileID: 1234734102}
-  m_Father: {fileID: 175222062}
+  m_Father: {fileID: 85450083}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 54803.867, y: 1190.7723}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1529924691
@@ -27504,17 +27441,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1537351797}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1556331330 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8767018271000823368, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &1557929386
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28573,17 +28499,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 0
---- !u!114 &1647800710 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7219189476574136877, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1651463638
 GameObject:
   m_ObjectHideFlags: 0
@@ -30595,8 +30510,6 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  slopeValue: {fileID: 1647800710}
-  vrSlopeValue: {fileID: 269239236}
   cautionSlope: 10
   warningSlope: 15
 --- !u!114 &1686150550
@@ -30625,8 +30538,6 @@ MonoBehaviour:
   telemetryHUD: {fileID: 501156039}
   bridgeCautionDistance: 0.5
   bridgeWarningDistance: 0.25
-  obstacleValue: {fileID: 1024521366}
-  vrObstacleValue: {fileID: 1251672121}
 --- !u!114 &1686150551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30641,14 +30552,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoverWarningManager
   terrainMonitor: {fileID: 1686150549}
   obstacleMonitor: {fileID: 1686150550}
-  systemWarningsText: {fileID: 393205286}
-  warningBanner: {fileID: 1043094238}
-  warningBannerText: {fileID: 1556331330}
-  warningBannerBackground: {fileID: 1043094240}
-  vrSystemWarningsText: {fileID: 2128586482}
-  vrWarningBanner: {fileID: 1234734101}
-  vrWarningBannerText: {fileID: 1385469580}
-  vrWarningBannerBackground: {fileID: 1234734103}
   cautionSlope: 10
   warningSlope: 15
   cautionDistance: 10
@@ -32382,17 +32285,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1758931288}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &1771616441 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3591959654981211616, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
-  m_PrefabInstance: {fileID: 8915417690292479280}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1772688817
 GameObject:
   m_ObjectHideFlags: 0
@@ -32886,7 +32778,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.05942949, y: 0.99496585, z: -0.02490599, w: 0.07675164}
   m_LocalPosition: {x: 0.004022933, y: 0.90774524, z: 0.0065312386}
-  m_LocalScale: {x: 1.0000249, y: 1, z: 1.0000249}
+  m_LocalScale: {x: 1.0000253, y: 1, z: 1.0000253}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 199494393}
@@ -32907,9 +32799,9 @@ MonoBehaviour:
   _detectTransformChanges: 1
   _localToGlobeFixedMatrix:
     c0:
-      x: -0.8898725209425383
-      y: 0.44052104483699667
-      z: 0.11881845570545845
+      x: -0.8898728391778605
+      y: 0.44052120237569276
+      z: 0.11881849819719592
       w: 0
     c1:
       x: -0.09793750815709346
@@ -32917,9 +32809,9 @@ MonoBehaviour:
       z: -0.9927330159385531
       w: 0
     c2:
-      x: 0.4456280795028305
-      y: 0.8950426150590165
-      z: 0.019080153377643315
+      x: 0.44562823886789926
+      y: 0.8950429351432626
+      z: 0.01908016020106871
       w: 0
     c3:
       x: -11313.626716083414
@@ -131926,6 +131818,22 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1272063304}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: terrain
+      value: 
+      objectReference: {fileID: 1686150549}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: warnings
+      value: 
+      objectReference: {fileID: 1686150551}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: obstacles
+      value: 
+      objectReference: {fileID: 1686150550}
+    - target: {fileID: 8695744725500365795, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
+      propertyPath: telemetry
+      value: 
+      objectReference: {fileID: 501156039}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

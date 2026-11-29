@@ -10,37 +10,18 @@ public class ROSHUD : MonoBehaviour
     public Transform rover;
     public Rigidbody roverRigidbody;
 
-    [Header("Desktop HUD")]
-    public TMP_Text positionText;
-    public TMP_Text speedText;
-    public TMP_Text headingText;
-
-    public TMP_Text batteryText;
-
-    [Header("VR HUD")]
-    public TMP_Text vrPositionText;
-    public TMP_Text vrSpeedText;
-    public TMP_Text vrHeadingText;
-
-    public TMP_Text vrBatteryText;
+    public string PositionText { get; private set; } = "N/A";
+    public string SpeedText { get; private set; } = "N/A";
+    public string HeadingText { get; private set; } = "N/A";
+    public string BatteryText { get; private set; } = "N/A";
 
     [Header("Settings")]
     public bool useROSWhenAvailable = true;
-
-    private bool wasBridgeMode;
-    private string previousBattery;
-    private string previousVrBattery;
 
     void LateUpdate()
     {
         if (useBridgeMode)
         {
-            if (!wasBridgeMode)
-            {
-                previousBattery = batteryText != null ? batteryText.text : null;
-                previousVrBattery = vrBatteryText != null ? vrBatteryText.text : null;
-            }
-            wasBridgeMode = true;
             bool active = bridgeClient != null && bridgeClient.TelemetryActive;
             bool odom = active && bridgeClient.hasOdometry;
             string source = active && bridgeClient.isLive ? "ROS live" : "Recorded";
@@ -49,22 +30,13 @@ public class ROSHUD : MonoBehaviour
             string spd = odom ? $"{bridgeClient.bridgeSpeed:F2} m/s" : "N/A";
             string hdg = odom ? $"{bridgeClient.bridgeHeading:F1}°" : "N/A";
             string bat = active && bridgeClient.hasBattery ? $"{bridgeClient.batteryVoltage:F1} V" : "N/A";
-            UpdateText(positionText, pos);
-            UpdateText(speedText, spd);
-            UpdateText(headingText, hdg);
-            UpdateText(batteryText, bat);
-            UpdateText(vrPositionText, pos);
-            UpdateText(vrSpeedText, spd);
-            UpdateText(vrHeadingText, hdg);
-            UpdateText(vrBatteryText, bat);
+            PositionText = pos;
+            SpeedText = spd;
+            HeadingText = hdg;
+            BatteryText = bat;
             return;
         }
-        if (wasBridgeMode)
-        {
-            UpdateText(batteryText, previousBattery);
-            UpdateText(vrBatteryText, previousVrBattery);
-            wasBridgeMode = false;
-        }
+        BatteryText = "N/A";
 
         if (rover == null)
             return;
@@ -103,18 +75,9 @@ public class ROSHUD : MonoBehaviour
         string speedValue = $"{speed:F2} m/s";
         string headingValue = $"{heading:F1}°";
 
-        UpdateText(positionText, positionValue);
-        UpdateText(speedText, speedValue);
-        UpdateText(headingText, headingValue);
-
-        UpdateText(vrPositionText, positionValue);
-        UpdateText(vrSpeedText, speedValue);
-        UpdateText(vrHeadingText, headingValue);
+        PositionText = positionValue;
+        SpeedText = speedValue;
+        HeadingText = headingValue;
     }
 
-    void UpdateText(TMP_Text target, string value)
-    {
-        if (target != null)
-            target.text = value;
-    }
 }

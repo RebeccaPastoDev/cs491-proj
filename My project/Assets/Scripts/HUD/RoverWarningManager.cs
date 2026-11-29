@@ -10,21 +10,12 @@ public class RoverWarningManager : MonoBehaviour
     public RoverTerrainMonitor terrainMonitor;
     public RoverObstacleMonitor obstacleMonitor;
 
-    [Header("Desktop System Warnings")]
-    public TMP_Text systemWarningsText;
-
-    [Header("Desktop Notification Banner")]
-    public GameObject warningBanner;
-    public TMP_Text warningBannerText;
-    public Image warningBannerBackground;
-
-    [Header("VR System Warnings")]
-    public TMP_Text vrSystemWarningsText;
-
-    [Header("VR Notification Banner")]
-    public GameObject vrWarningBanner;
-    public TMP_Text vrWarningBannerText;
-    public Image vrWarningBannerBackground;
+    public string DisplayText { get; private set; } = "No active warnings";
+    public Color DisplayColor { get; private set; } = Color.gray;
+    public bool BannerVisible { get; private set; }
+    public string BannerText { get; private set; } = "";
+    public Color BannerColor { get; private set; }
+    public Color BannerBackground { get; private set; }
 
     [Header("Slope Thresholds")]
     public float cautionSlope = 10f;
@@ -164,79 +155,16 @@ public class RoverWarningManager : MonoBehaviour
 
     void SetSystemWarnings(string message, Color color)
     {
-        if (systemWarningsText != null)
-        {
-            systemWarningsText.text = message;
-            systemWarningsText.color = color;
-        }
-
-        if (vrSystemWarningsText != null)
-        {
-            vrSystemWarningsText.text = message;
-            vrSystemWarningsText.color = color;
-        }
+        DisplayText = message;
+        DisplayColor = color;
     }
 
     void SetBanner(bool visible, string message, int priority)
     {
-        UpdateBanner(
-            warningBanner,
-            warningBannerText,
-            warningBannerBackground,
-            visible,
-            message,
-            priority
-        );
-
-        UpdateBanner(
-            vrWarningBanner,
-            vrWarningBannerText,
-            vrWarningBannerBackground,
-            visible,
-            message,
-            priority
-        );
-    }
-
-    void UpdateBanner(
-        GameObject banner,
-        TMP_Text bannerText,
-        Image background,
-        bool visible,
-        string message,
-        int priority)
-    {
-        if (banner == null)
-            return;
-
-        if (banner.activeSelf != visible)
-            banner.SetActive(visible);
-
-        if (!visible)
-            return;
-
+        BannerVisible = visible;
         bool critical = priority == 2;
-
-        if (bannerText != null)
-        {
-            string label = critical
-                ? "CRITICAL"
-                : "CAUTION";
-
-            // Text-only warning style.
-            bannerText.text =
-                $"!!! {label}: {message} !!!";
-
-            bannerText.color = critical
-                ? criticalColor
-                : cautionColor;
-        }
-
-        if (background != null)
-        {
-            background.color = critical
-                ? criticalBackground
-                : cautionBackground;
-        }
+        BannerText = visible ? $"!!! {(critical ? "CRITICAL" : "CAUTION")}: {message} !!!" : "";
+        BannerColor = critical ? criticalColor : cautionColor;
+        BannerBackground = critical ? criticalBackground : cautionBackground;
     }
 }
