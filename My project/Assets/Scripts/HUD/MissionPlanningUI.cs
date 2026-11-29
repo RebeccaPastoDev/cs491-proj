@@ -19,6 +19,14 @@ public class MissionPlanningUI : MonoBehaviour
     [Header("Progress UI")]
     public TMP_Text routeOverviewText;
     public TMP_Text progressText;
+    public Slider progressSlider;
+    public TMP_Text vrRouteOverviewText;
+    public Slider vrProgressSlider;
+    public Color completedTaskColor = new Color32(65, 155, 255, 255);
+
+    private readonly List<string> assignedMissionTasks = new List<string>();
+    private readonly List<string> assignedDestinations = new List<string>();
+    private int completedTaskCount;
 
     [Header("Navigation")]
     public SwitchHUDPage pageSwitcher;
@@ -106,6 +114,7 @@ public class MissionPlanningUI : MonoBehaviour
         }
 
         UpdateAssignedTasks();
+        RefreshRouteProgress();
     }
 
     private void BindTogglePair(Toggle desktop, Toggle vr)
@@ -174,14 +183,14 @@ public class MissionPlanningUI : MonoBehaviour
 
         if (vrAssignMissionButton != null)
             vrAssignMissionButton.interactable =
-                selectedTasks.Count > 0 && !awaitingAcknowledgment;
+                selectedTasks.Count > 0 && !awaitingAcknowledgment && State != MissionState.Running && State != MissionState.Paused;
 
         // Disable assignment when no tasks are selected.
         if (assignMissionButton != null)
         {
             assignMissionButton.interactable =
                 selectedTasks.Count > 0 &&
-                !awaitingAcknowledgment;
+                !awaitingAcknowledgment && State != MissionState.Running && State != MissionState.Paused;
         }
     }
 
@@ -191,31 +200,26 @@ public class MissionPlanningUI : MonoBehaviour
         UpdateAssignedTasks();
 
         if (selectedTasks.Count == 0 ||
-            awaitingAcknowledgment)
+            awaitingAcknowledgment || State == MissionState.Running || State == MissionState.Paused)
             return;
 
-        List<string> destinations = new List<string>();
-
-        destinations.Add("Base Camp");
-
-        if (findWaterToggle.isOn)
-            destinations.Add("Water Search Area");
-
-        if (collectWaterToggle.isOn)
-            destinations.Add("Water Collection Site");
-
-        if (depositWaterToggle.isOn)
-            destinations.Add("Water Tank");
-
-        if (returnToBaseToggle.isOn)
-            destinations.Add("Base Camp");
-
-        if (routeOverviewText != null)
+        State = MissionState.Standby;
+        assignedMissionTasks.Clear();
+        assignedMissionTasks.AddRange(selectedTasks);
+        assignedDestinations.Clear();
+        foreach (string task in assignedMissionTasks)
         {
-            routeOverviewText.text =
-                string.Join("\n    ↓\n", destinations);
+            switch (task)
+            {
+                case "Find Water": assignedDestinations.Add("Water Search Area"); break;
+                case "Collect Water": assignedDestinations.Add("Water Collection Site"); break;
+                case "Deposit Water at Tank": assignedDestinations.Add("Water Tank"); break;
+                case "Return to Base": assignedDestinations.Add("Base Camp"); break;
+            }
         }
-
+        completedTaskCount = 0;
+        validatedMissionId = null;
+        RefreshRouteProgress();
 
         if (pageSwitcher != null)
             pageSwitcher.ShowProgress();
@@ -223,6 +227,7 @@ public class MissionPlanningUI : MonoBehaviour
         if (bridgeClient == null ||
             !bridgeClient.TelemetryActive)
         {
+            PauseLocalMission();
             SetStatus("Bridge unavailable");
             return;
         }
@@ -276,6 +281,119 @@ public class MissionPlanningUI : MonoBehaviour
         await bridgeClient.SendMessageToBridge(json);
     }
 
+    // Call from the simulated mission controller when a task actually finishes.
+    public enum MissionState { Standby, Assigned, Running, Paused, Completed }
+    public MissionState State { get; private set; }
+    private bool Ready => validatedMissionId != null && bridgeClient != null &&
+        bridgeClient.TelemetryActive && !bridgeClient.isLive &&
+        !bridgeClient.physicalExecutionEnabled && bridgeClient.telemetrySource == "recorded" &&
+        bridgeClient.connectionGeneration == submittedGeneration;
+
+    public bool ResumeLocalMission()
+    {
+        if (!Ready || State != MissionState.Paused) return false;
+        State = MissionState.Running;
+        return true;
+    }
+
+    public void PauseLocalMission()
+    {
+        if (State == MissionState.Running) State = MissionState.Paused;
+    }
+
+    public void ResetLocalMission()
+    {
+        State = MissionState.Standby;
+        awaitingAcknowledgment = false;
+        validatedMissionId = null;
+        pendingMissionId = null;
+        submitted = false;
+        localStatus = "No mission assigned";
+        acknowledgmentDeadline = 0f;
+        foreach (Toggle toggle in new Toggle[] {
+            findWaterToggle, collectWaterToggle, depositWaterToggle, returnToBaseToggle,
+            vrFindWaterToggle, vrCollectWaterToggle, vrDepositWaterToggle, vrReturnToBaseToggle })
+        {
+            if (toggle != null) toggle.SetIsOnWithoutNotify(false);
+        }
+        assignedMissionTasks.Clear();
+        assignedDestinations.Clear();
+        ResetTaskProgress();
+        UpdateAssignedTasks();
+        SetStatus(localStatus);
+    }
+
+    [ContextMenu("Test Complete Next Task")]
+    private void TestCompleteNextTask()
+    {
+        if (Application.isPlaying && completedTaskCount < assignedMissionTasks.Count)
+            MarkTaskDone(assignedMissionTasks[completedTaskCount]);
+    }
+
+    public void MarkTaskDone(string taskName)
+    {
+        if (State != MissionState.Running || !Ready || validatedMissionId == null || bridgeClient == null ||
+            !bridgeClient.TelemetryActive || bridgeClient.isLive ||
+            bridgeClient.physicalExecutionEnabled ||
+            bridgeClient.connectionGeneration != submittedGeneration ||
+            completedTaskCount >= assignedMissionTasks.Count ||
+            assignedMissionTasks[completedTaskCount] != taskName)
+            return;
+
+        completedTaskCount++;
+        if (completedTaskCount == assignedMissionTasks.Count) State = MissionState.Completed;
+        RefreshRouteProgress();
+    }
+
+    // Inspector-callable methods for simulation events.
+    public void FindWaterDone() => MarkTaskDone("Find Water");
+    public void CollectWaterDone() => MarkTaskDone("Collect Water");
+    public void DepositWaterDone() => MarkTaskDone("Deposit Water at Tank");
+    public void ReturnToBaseDone() => MarkTaskDone("Return to Base");
+
+    public void ResetTaskProgress()
+    {
+        completedTaskCount = 0;
+        RefreshRouteProgress();
+    }
+
+    private void RefreshRouteProgress()
+    {
+        string route = assignedDestinations.Count == 0 ? "No route assigned" : "Base Camp";
+        string color = ColorUtility.ToHtmlStringRGB(completedTaskColor);
+        for (int i = 0; i < assignedDestinations.Count; i++)
+        {
+            string destination = assignedDestinations[i];
+            if (i < completedTaskCount)
+                destination = $"<color=#{color}>{destination}</color>";
+            route += "\n    ↓\n" + destination;
+        }
+        if (routeOverviewText != null)
+        {
+            routeOverviewText.richText = true;
+            routeOverviewText.text = route;
+        }
+        if (vrRouteOverviewText != null)
+        {
+            vrRouteOverviewText.richText = true;
+            vrRouteOverviewText.text = route;
+        }
+        float fraction = assignedMissionTasks.Count == 0 ? 0f :
+            (float)completedTaskCount / assignedMissionTasks.Count;
+        UpdateProgressSlider(progressSlider, fraction);
+        UpdateProgressSlider(vrProgressSlider, fraction);
+    }
+
+    private void UpdateProgressSlider(Slider slider, float fraction)
+    {
+        if (slider == null) return;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.wholeNumbers = false;
+        slider.interactable = false;
+        slider.SetValueWithoutNotify(fraction);
+    }
+
     private void SetStatus(string status)
     {
 
@@ -305,6 +423,7 @@ public class MissionPlanningUI : MonoBehaviour
                 UpdateAssignedTasks();
             }
 
+            PauseLocalMission();
             SetStatus("Bridge unavailable");
             return;
         }
@@ -317,6 +436,8 @@ public class MissionPlanningUI : MonoBehaviour
             submitted = false;
             awaitingAcknowledgment = false;
             validatedMissionId = null;
+            State = MissionState.Standby;
+            ResetTaskProgress();
 
             localStatus =
                 "Mission state reset - reassign mission";
@@ -340,6 +461,8 @@ public class MissionPlanningUI : MonoBehaviour
             UpdateAssignedTasks();
         }
 
+        if (State == MissionState.Running && !Ready) PauseLocalMission();
+
         // Synchronize mission status.
         if (validatedMissionId != null &&
             bridgeClient.missionId == validatedMissionId &&
@@ -350,6 +473,9 @@ public class MissionPlanningUI : MonoBehaviour
                 bridgeClient.physicalExecutionEnabled ||
                 bridgeClient.isLive
                     ? "Test mode required"
+                    : State == MissionState.Running ? "In progress (simulation)"
+                    : State == MissionState.Paused ? "Paused"
+                    : State == MissionState.Completed ? "Completed (simulation)"
                     : "Validated - Execution disabled");
         }
         else if (localStatus != null)
@@ -424,7 +550,8 @@ public class MissionPlanningUI : MonoBehaviour
         else
         {
             validatedMissionId = ack.mission.mission_id;
-            localStatus = null;
+            State = Ready ? MissionState.Running : MissionState.Standby;
+            localStatus = Ready ? null : "Test mode required - reassign mission";
         }
 
         Debug.Log("[Mission Planning] Response: " + json);

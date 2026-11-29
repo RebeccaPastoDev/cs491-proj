@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,31 +25,68 @@ public class RoverStatusUI : MonoBehaviour
     public Rigidbody roverRigidbody;
     public MecanumRoverController roverController;
 
+    public MissionPlanningUI missionPlanningUI;
+
+    [Header("Optional Mission Buttons")]
+    public Button resumeButton;
+    public Button pauseButton;
+    public Button vrResumeButton;
+    public Button vrPauseButton;
+
     private Vector3 startingPosition;
     private Quaternion startingRotation;
     private bool startingPositionSaved;
+    private RoverTelemetryMotion telemetryMotion;
+    private bool playbackHeldByReset;
 
-    void Start()
+    void FixedUpdate()
     {
-        if (roverRigidbody != null)
+        // Capture the terrain-adjusted spawn before the first physics step.
+        if (!startingPositionSaved && roverRigidbody != null && !roverRigidbody.isKinematic)
         {
             startingPosition = roverRigidbody.position;
             startingRotation = roverRigidbody.rotation;
             startingPositionSaved = true;
         }
-        else if (rover != null)
+    }
+
+    void Start()
+    {
+        if (roverRigidbody != null && !roverRigidbody.isKinematic)
+        {
+            startingPosition = roverRigidbody.position;
+            startingRotation = roverRigidbody.rotation;
+            startingPositionSaved = true;
+        }
+        else if (roverRigidbody == null && rover != null)
         {
             startingPosition = rover.position;
             startingRotation = rover.rotation;
             startingPositionSaved = true;
         }
 
+        if (roverRigidbody != null) telemetryMotion = roverRigidbody.GetComponent<RoverTelemetryMotion>();
         SetStatus(false);
         SetProgress("Not started");
     }
 
     void Update()
     {
+        if (missionPlanningUI != null)
+        {
+            var state = missionPlanningUI.State;
+            if (playbackHeldByReset && state == MissionPlanningUI.MissionState.Running)
+            {
+                if (telemetryMotion != null) telemetryMotion.ReleaseResetHold();
+                playbackHeldByReset = false;
+            }
+            SetStatus(state == MissionPlanningUI.MissionState.Running);
+            if (resumeButton != null) resumeButton.interactable = state == MissionPlanningUI.MissionState.Paused;
+            if (pauseButton != null) pauseButton.interactable = state == MissionPlanningUI.MissionState.Running;
+            if (vrResumeButton != null) vrResumeButton.interactable = state == MissionPlanningUI.MissionState.Paused;
+            if (vrPauseButton != null) vrPauseButton.interactable = state == MissionPlanningUI.MissionState.Running;
+            SetProgress(state == MissionPlanningUI.MissionState.Standby ? "Not started" : state.ToString());
+        }
         if (rover != null)
         {
             Vector3 position = rover.position;
@@ -108,42 +144,45 @@ public class RoverStatusUI : MonoBehaviour
         SetText(missionProgress, vrMissionProgress, value);
     }
 
-    public void StartMission()
+    // Retain existing Inspector OnClick bindings.
+    public void StartMission() => ResumeMission();
+
+    public void ResumeMission()
     {
-        SetStatus(true);
-        SetProgress("In progress");
+        if (missionPlanningUI != null) missionPlanningUI.ResumeLocalMission();
     }
 
     public void PauseMission()
     {
-        SetStatus(false);
-        SetProgress("Paused");
+        if (missionPlanningUI != null) missionPlanningUI.PauseLocalMission();
     }
 
     public void ResetMission()
     {
-        if (roverRigidbody != null)
-        {
-            roverRigidbody.linearVelocity = Vector3.zero;
-            roverRigidbody.angularVelocity = Vector3.zero;
-        }
+        if (missionPlanningUI != null) missionPlanningUI.ResetLocalMission();
+        else Debug.LogWarning("[RoverStatusUI] Mission Planning UI reference missing.");
 
+        if (telemetryMotion != null && telemetryMotion.movementMode == RoverTelemetryMotion.MovementMode.RecordedPlayback)
+        {
+            telemetryMotion.HoldAfterReset();
+            playbackHeldByReset = true;
+        }
         if (startingPositionSaved)
         {
             if (roverRigidbody != null)
             {
+                if (!roverRigidbody.isKinematic)
+                {
+                    roverRigidbody.linearVelocity = Vector3.zero;
+                    roverRigidbody.angularVelocity = Vector3.zero;
+                }
                 roverRigidbody.position = startingPosition;
                 roverRigidbody.rotation = startingRotation;
+                Physics.SyncTransforms();
             }
-            else if (rover != null)
-            {
-                rover.SetPositionAndRotation(
-                    startingPosition,
-                    startingRotation
-                );
-            }
+            else if (rover != null) rover.SetPositionAndRotation(startingPosition, startingRotation);
         }
-
+        else Debug.LogWarning("[RoverStatusUI] Spawn not ready; position reset skipped.");
         SetStatus(false);
         SetProgress("Not started");
     }

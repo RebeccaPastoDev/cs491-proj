@@ -20,6 +20,22 @@ public class RoverTelemetryMotion : MonoBehaviour
 
     private Rigidbody rb;
     private bool anchored;
+    private bool resetHold;
+
+    public void HoldAfterReset()
+    {
+        resetHold = true;
+        anchored = false;
+        wheelSampleReady = false;
+        if (rb != null) StopHorizontal();
+    }
+
+    public void ReleaseResetHold()
+    {
+        resetHold = false;
+        anchored = false;
+        wheelSampleReady = false;
+    }
     private bool ownsMovement;
     private bool previousManualEnabled;
     private int generation;
@@ -67,6 +83,12 @@ public class RoverTelemetryMotion : MonoBehaviour
             previousManualEnabled = manualController != null && manualController.enabled;
             if (manualController != null) manualController.enabled = false;
             ownsMovement = true;
+        }
+        if (resetHold)
+        {
+            StopHorizontal();
+            playbackStatus = "Playback held after reset";
+            return;
         }
         if (rb.isKinematic)
         {
