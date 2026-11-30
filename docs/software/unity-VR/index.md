@@ -84,23 +84,20 @@ The VR HUD uses a World Space Canvas, allowing the interface to exist within the
 
 The desktop and VR interfaces use the same `HUD CONTENT` prefab. This shared architecture reduces duplicated UI logic and allows interface modifications to be maintained across both platforms.
 
-The shared scripts include:
+Both interfaces share mission state and monitoring data to maintain consistent information. However, each interface maintains its own Canvas configuration and page navigation.
 
-- `MissionPlanningUI.cs` – Handles mission task selections and synchronization.
-- `RoverStatusUI.cs` – Manages rover status information.
-- `SwitchHUDPage.cs` – Handles HUD page navigation.
-- `HUDMonitoringUI.cs` – Manages monitoring information.
+The following scripts support the shared HUD functionality:
 
-Both interfaces share mission state and monitoring data to maintain consistent information.
-
-However, their Canvas configurations are different:
-
-| Interface | Canvas Configuration |
+| **Script** | **Responsibility** |
 |---|---|
-| Desktop HUD | Screen Space Canvas |
-| VR HUD | World Space Canvas |
+| `MissionController.cs` | Manages mission state, task assignment, and progress. |
+| `MissionPlanningUI.cs` | Handles mission task selection and synchronization between desktop and VR. |
+| `RoverStatusUI.cs` | Updates rover status and mission control buttons. |
+| `SwitchHUDPage.cs` | Handles navigation between HUD pages independently for each interface. |
+| `HUDMonitoringUI.cs` | Displays telemetry and monitoring information on both interfaces. |
+| `ROSHUD.cs` | Manages rover telemetry displayed in the HUD. |
 
-Each HUD instance maintains its own page navigation while sharing the underlying functionality.
+The desktop HUD uses a Screen Space Canvas, while the VR HUD uses a World Space Canvas. Both interfaces share the underlying mission and monitoring functionality while maintaining their respective display configurations.
 
 References to shared scene components, including the Mission Controller and monitoring scripts, must be assigned to each HUD instance because prefab assets cannot directly reference external scene objects.
 
