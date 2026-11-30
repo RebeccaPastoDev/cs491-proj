@@ -74,6 +74,38 @@ public class UnityBridgeClient : MonoBehaviour
         public OdometryData odometry;
         public LidarData lidar;
         public MissionTelemetry mission;
+        public StreamStatuses streams;
+    }
+
+    [Serializable]
+    public class StreamStatuses
+    {
+        public StreamStatus battery;
+        public StreamStatus odometry;
+        public StreamStatus lidar;
+        public StreamStatus mission;
+    }
+
+    [Serializable]
+    public class StreamStatus
+    {
+        public string status;
+    }
+
+    // Legacy packets do not contain stream statuses. Unity may initialize
+    // missing nested objects, so check the status strings, not object presence.
+    private static bool HasStreamStatuses(StreamStatuses streams)
+    {
+        return streams != null &&
+            (!string.IsNullOrEmpty(streams.battery?.status) ||
+             !string.IsNullOrEmpty(streams.odometry?.status) ||
+             !string.IsNullOrEmpty(streams.lidar?.status) ||
+             !string.IsNullOrEmpty(streams.mission?.status));
+    }
+
+    private static bool StreamAvailable(bool hasStatuses, StreamStatus stream)
+    {
+        return !hasStatuses || stream?.status == "fresh";
     }
 
     [Serializable]
@@ -305,12 +337,18 @@ public class UnityBridgeClient : MonoBehaviour
                     message.physical_execution_enabled;
 
                 lastTelemetryTime = Time.realtimeSinceStartup;
-                ParseLidar(message.lidar);
-                missionId = message.mission?.mission_id;
-                missionStatus = message.mission?.status;
-                missionSource = message.mission?.source;
-                hasBattery = message.battery != null;
-                hasOdometry = message.odometry != null;
+                bool hasStatuses = HasStreamStatuses(message.streams);
+                ParseLidar(StreamAvailable(hasStatuses, message.streams?.lidar)
+                    ? message.lidar : null);
+                var mission = StreamAvailable(hasStatuses, message.streams?.mission)
+                    ? message.mission : null;
+                missionId = mission?.mission_id;
+                missionStatus = mission?.status;
+                missionSource = mission?.source;
+                hasBattery = message.battery != null &&
+                    StreamAvailable(hasStatuses, message.streams?.battery);
+                hasOdometry = message.odometry != null &&
+                    StreamAvailable(hasStatuses, message.streams?.odometry);
                 if (hasOdometry)
                 {
                     var odom = message.odometry;
@@ -323,7 +361,7 @@ public class UnityBridgeClient : MonoBehaviour
                     bridgeHeading = Mathf.Repeat(Mathf.Atan2(sinYaw, cosYaw) * Mathf.Rad2Deg, 360f);
                 }
 
-                if (message.battery != null)
+                if (hasBattery)
                 {
                     batteryVoltage = message.battery.voltage_v;
                 }

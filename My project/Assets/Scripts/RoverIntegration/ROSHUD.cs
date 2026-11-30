@@ -18,13 +18,35 @@ public class ROSHUD : MonoBehaviour
     [Header("Settings")]
     public bool useROSWhenAvailable = true;
 
+    public string BridgeSourceLabel
+    {
+        get
+        {
+            if (bridgeClient == null || !bridgeClient.TelemetryActive)
+                return "N/A";
+
+            switch (bridgeClient.telemetrySource)
+            {
+                case "recorded":
+                case "recorded_physical_rover":
+                    return "Recorded";
+                case "synthetic":
+                    return "Synthetic";
+                case "ros2_unverified":
+                    return "ROS (Unverified)";
+                default:
+                    return "Unknown";
+            }
+        }
+    }
+
     void LateUpdate()
     {
         if (useBridgeMode)
         {
             bool active = bridgeClient != null && bridgeClient.TelemetryActive;
             bool odom = active && bridgeClient.hasOdometry;
-            string source = active && bridgeClient.isLive ? "ROS live" : "Recorded";
+            string source = BridgeSourceLabel;
             Vector3 p = odom ? bridgeClient.bridgePosition : Vector3.zero;
             string pos = odom ? $"X: {p.x:F1} Y: {p.y:F1} Z: {p.z:F1} ({source})" : "N/A";
             string spd = odom ? $"{bridgeClient.bridgeSpeed:F2} m/s" : "N/A";

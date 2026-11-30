@@ -92,7 +92,7 @@ public class RoverWarningManager : MonoBehaviour
 
             float critical = bridgeMode ? obstacleMonitor.ActiveWarningDistance : warningDistance;
             float caution = bridgeMode ? obstacleMonitor.ActiveCautionDistance : cautionDistance;
-            string source = bridgeMode ? (obstacleMonitor.telemetryHUD.bridgeClient.isLive ? "Live" : "Recorded") : "";
+            string source = bridgeMode ? obstacleMonitor.telemetryHUD.BridgeSourceLabel : "";
             if (distance <= critical)
             {
                 warnings.Add(new Warning(

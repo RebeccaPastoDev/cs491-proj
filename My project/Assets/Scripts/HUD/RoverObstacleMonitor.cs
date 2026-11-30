@@ -192,7 +192,7 @@ public class RoverObstacleMonitor : MonoBehaviour
         Color color = d <= bridgeWarningDistance ? new Color32(255, 100, 100, 255) :
             d <= bridgeCautionDistance ? new Color32(255, 200, 80, 255) :
             new Color32(119, 201, 154, 255);
-        string source = bridge.isLive ? "Live" : "Recorded";
+        string source = telemetryHUD.BridgeSourceLabel;
         UpdateObstacleDisplay($"{d:F2} m ({source})", color);
     }
 
