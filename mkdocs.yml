@@ -58,10 +58,12 @@ nav:
           - Digital twin: software/unity-digital-twin/digital-twin.md
           - Rover physics: software/unity-digital-twin/rover-physics.md
       - Unity VR: 
-          - software/unity-VR/unity-VR.md
+          - software/unity-VR/index.md
       - Path-finding algorithm: 
           - software/path-finding-algorithm/index.md
       - Rover UI: software/rover-UI/index.md
       - Rover & digital twin integration: 
           - software/rover-digital-twin-integration/index.md
+      - Unity Scripts: 
+          - software/unity-scripts/index.md
   - Contributing guide: contributing.md
