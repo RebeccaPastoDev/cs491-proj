@@ -30,11 +30,8 @@ public class RoverObstacleMonitor : MonoBehaviour
     public float ActiveCautionDistance => BridgeMode ? bridgeCautionDistance : cautionDistance;
     public float ActiveWarningDistance => BridgeMode ? bridgeWarningDistance : warningDistance;
 
-    [Header("Desktop HUD")]
-    public TMP_Text obstacleValue;
-
-    [Header("VR HUD")]
-    public TMP_Text vrObstacleValue;
+    public string DisplayText { get; private set; } = "N/A";
+    public Color DisplayColor { get; private set; } = Color.gray;
 
     // Values accessible by RoverWarningManager.
     public bool HasObstacle { get; private set; }
@@ -195,25 +192,14 @@ public class RoverObstacleMonitor : MonoBehaviour
         Color color = d <= bridgeWarningDistance ? new Color32(255, 100, 100, 255) :
             d <= bridgeCautionDistance ? new Color32(255, 200, 80, 255) :
             new Color32(119, 201, 154, 255);
-        string source = bridge.isLive ? "Live" : "Recorded";
+        string source = telemetryHUD.BridgeSourceLabel;
         UpdateObstacleDisplay($"{d:F2} m ({source})", color);
     }
 
     void UpdateObstacleDisplay(string value, Color color)
     {
-        // Desktop HUD.
-        if (obstacleValue != null)
-        {
-            obstacleValue.text = value;
-            obstacleValue.color = color;
-        }
-
-        // VR HUD.
-        if (vrObstacleValue != null)
-        {
-            vrObstacleValue.text = value;
-            vrObstacleValue.color = color;
-        }
+        DisplayText = value;
+        DisplayColor = color;
     }
 
     void OnDrawGizmosSelected()

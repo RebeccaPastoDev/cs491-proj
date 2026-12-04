@@ -11,11 +11,8 @@ public class RoverTerrainMonitor : MonoBehaviour
     public float rayDistance = 500f;
     public LayerMask groundLayers = ~0;
 
-    [Header("Desktop HUD")]
-    public TMP_Text slopeValue;
-
-    [Header("VR HUD")]
-    public TMP_Text vrSlopeValue;
+    public string DisplayText { get; private set; } = "N/A";
+    public Color DisplayColor { get; private set; } = Color.gray;
 
     [Header("Slope Thresholds")]
     public float cautionSlope = 10f;
@@ -128,19 +125,8 @@ public class RoverTerrainMonitor : MonoBehaviour
 
     void UpdateSlopeDisplay(string value, Color color)
     {
-        // Desktop HUD.
-        if (slopeValue != null)
-        {
-            slopeValue.text = value;
-            slopeValue.color = color;
-        }
-
-        // VR HUD.
-        if (vrSlopeValue != null)
-        {
-            vrSlopeValue.text = value;
-            vrSlopeValue.color = color;
-        }
+        DisplayText = value;
+        DisplayColor = color;
     }
 
     void OnDrawGizmosSelected()
