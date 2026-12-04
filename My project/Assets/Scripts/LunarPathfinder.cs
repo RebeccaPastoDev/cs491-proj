@@ -1,53 +1,76 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
+// Nick's Unity A* uses a Chebyshev lower bound for the eight-connected lunar graph.
 public class LunarPathfinder
 {
     public List<LunarNode> FindPath(LunarNode start, LunarNode goal, double minTraversableEdgeCost)
     {
+        var path = FindEdges(start, goal, minTraversableEdgeCost, (_, edge) => edge.cost, CancellationToken.None);
+        var nodes = new List<LunarNode>();
+        if (path == null) return nodes;
+        nodes.Add(start);
+        foreach (var edge in path) nodes.Add(edge.destination);
+        return nodes;
+    }
+
+    internal List<LunarEdge> FindEdges(LunarNode start, LunarNode goal, double minimumStepCost,
+        Func<LunarNode, LunarEdge, double> edgeCost, CancellationToken cancellation)
+    {
         if (start == null) throw new ArgumentNullException(nameof(start));
         if (goal == null) throw new ArgumentNullException(nameof(goal));
-        if (double.IsInfinity(minTraversableEdgeCost)) minTraversableEdgeCost = 0;
+        cancellation.ThrowIfCancellationRequested();
+        if (!start.sampled || !goal.sampled) return null;
 
-        double Estimate(LunarNode node) => minTraversableEdgeCost *
-            Math.Max(Math.Abs(node.row - goal.row), Math.Abs(node.col - goal.col));
-
-        var best = new Dictionary<LunarNode, double> { [start] = 0 };
-        var previous = new Dictionary<LunarNode, LunarNode>();
-        long order = 0;
+        if (double.IsInfinity(minimumStepCost)) minimumStepCost = 0;
+        double Heuristic(LunarNode node) => minimumStepCost * GridSteps(node, goal);
+        var scores = new Dictionary<LunarNode, double> { [start] = 0 };
+        var previous = new Dictionary<LunarNode, (LunarNode node, LunarEdge edge)>();
+        long sequence = 0;
         var frontier = new SortedSet<(double priority, long order, double cost, LunarNode node)>(
-            Comparer<(double priority, long order, double cost, LunarNode node)>.Create((a, b) =>
+            Comparer<(double priority, long order, double cost, LunarNode node)>.Create((first, second) =>
             {
-                int priorityOrder = a.priority.CompareTo(b.priority);
-                return priorityOrder != 0 ? priorityOrder : a.order.CompareTo(b.order);
+                int priorityOrder = first.priority.CompareTo(second.priority);
+                return priorityOrder != 0 ? priorityOrder : first.order.CompareTo(second.order);
             }));
-        frontier.Add((Estimate(start), order++, 0, start));
-
+        frontier.Add((Heuristic(start), sequence++, 0, start));
         while (frontier.Count > 0)
         {
+            cancellation.ThrowIfCancellationRequested();
             var current = frontier.Min;
             frontier.Remove(current);
-            if (current.cost > best[current.node]) continue;
+            if (current.cost > scores[current.node]) continue;
             if (current.node == goal)
             {
-                var path = new List<LunarNode> { goal };
-                while (previous.TryGetValue(path[path.Count - 1], out var parent)) path.Add(parent);
+                var path = new List<LunarEdge>();
+                for (var node = goal; node != start;)
+                {
+                    var link = previous[node];
+                    path.Add(link.edge);
+                    node = link.node;
+                }
                 path.Reverse();
                 return path;
             }
 
             foreach (var edge in current.node.edges)
             {
-                if (!edge.traversable) continue;
+                if (!edge.traversable || edge.destination == null || !edge.destination.sampled) continue;
+                double stepCost = edgeCost(current.node, edge);
+                if (double.IsNaN(stepCost) || double.IsInfinity(stepCost) || stepCost < 0)
+                    throw new InvalidOperationException("Graph contains an invalid edge cost.");
                 var next = edge.destination;
-                double cost = current.cost + edge.cost;
-                if (best.TryGetValue(next, out double existing) && cost >= existing) continue;
-                best[next] = cost;
-                previous[next] = current.node;
-                frontier.Add((cost + Estimate(next), order++, cost, next));
+                double tentative = current.cost + stepCost;
+                if (scores.TryGetValue(next, out double known) && tentative >= known) continue;
+                scores[next] = tentative;
+                previous[next] = (current.node, edge);
+                frontier.Add((tentative + Heuristic(next), sequence++, tentative, next));
             }
         }
-
-        return new List<LunarNode>();
+        return null;
     }
+
+    internal static int GridSteps(LunarNode first, LunarNode second) =>
+        Math.Max(Math.Abs(first.row - second.row), Math.Abs(first.col - second.col));
 }

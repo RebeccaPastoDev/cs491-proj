@@ -91,3 +91,9 @@ UIElementsSchema/
 
 # Generated scene dependency cache
 **/[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Python planner caches
+__pycache__/
+__pycache__.meta
+*.pyc
+*.pyc.meta

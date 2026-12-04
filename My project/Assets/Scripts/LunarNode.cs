@@ -3,6 +3,7 @@ using Unity.Mathematics;
 using System.Collections.Generic;
 public class LunarNode
 {
+    public bool sampled = true;
     public int row;
     public int col;
 
