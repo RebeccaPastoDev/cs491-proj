@@ -1,112 +1,53 @@
-using UnityEngine;
+using System;
 using System.Collections.Generic;
+
 public class LunarPathfinder
 {
-    public List <LunarNode> FindPath (LunarNode start, LunarNode goal, double minTraversableEdgeCost)
+    public List<LunarNode> FindPath(LunarNode start, LunarNode goal, double minTraversableEdgeCost)
     {
-        List<LunarNode> openSet = new List<LunarNode>();
-        openSet.Add(start);
+        if (start == null) throw new ArgumentNullException(nameof(start));
+        if (goal == null) throw new ArgumentNullException(nameof(goal));
+        if (double.IsInfinity(minTraversableEdgeCost)) minTraversableEdgeCost = 0;
 
-        HashSet<LunarNode> closedSet = new HashSet<LunarNode>();
+        double Estimate(LunarNode node) => minTraversableEdgeCost *
+            Math.Max(Math.Abs(node.row - goal.row), Math.Abs(node.col - goal.col));
 
-        Dictionary<LunarNode, double> gScore = new Dictionary<LunarNode, double>();
-        gScore[start] = 0.0;
+        var best = new Dictionary<LunarNode, double> { [start] = 0 };
+        var previous = new Dictionary<LunarNode, LunarNode>();
+        long order = 0;
+        var frontier = new SortedSet<(double priority, long order, double cost, LunarNode node)>(
+            Comparer<(double priority, long order, double cost, LunarNode node)>.Create((a, b) =>
+            {
+                int priorityOrder = a.priority.CompareTo(b.priority);
+                return priorityOrder != 0 ? priorityOrder : a.order.CompareTo(b.order);
+            }));
+        frontier.Add((Estimate(start), order++, 0, start));
 
-        Dictionary<LunarNode, double> fScore = new Dictionary<LunarNode, double>();
-        fScore[start] = gScore[start] + CalculateHeuristic(start, goal, minTraversableEdgeCost);
-
-        Dictionary<LunarNode, LunarNode> cameFrom = new Dictionary<LunarNode, LunarNode>();
-
-        while (openSet.Count > 0)
+        while (frontier.Count > 0)
         {
-            LunarNode current = openSet[0];
-
-            foreach (LunarNode node in openSet)
+            var current = frontier.Min;
+            frontier.Remove(current);
+            if (current.cost > best[current.node]) continue;
+            if (current.node == goal)
             {
-                if(fScore[node] < fScore[current])
-                {
-                    current = node;
-                }
+                var path = new List<LunarNode> { goal };
+                while (previous.TryGetValue(path[path.Count - 1], out var parent)) path.Add(parent);
+                path.Reverse();
+                return path;
             }
 
-
-                if (current == goal)
+            foreach (var edge in current.node.edges)
             {
-                return ReconstructPath(cameFrom, current);
+                if (!edge.traversable) continue;
+                var next = edge.destination;
+                double cost = current.cost + edge.cost;
+                if (best.TryGetValue(next, out double existing) && cost >= existing) continue;
+                best[next] = cost;
+                previous[next] = current.node;
+                frontier.Add((cost + Estimate(next), order++, cost, next));
             }
-
-                openSet.Remove(current);
-                closedSet.Add(current);
-
-
-            foreach(LunarEdge edge in current.edges)
-            {
-                if (!edge.traversable)
-                {
-                    continue;
-                }
-
-                LunarNode neighbor = edge.destination;
-
-                if (closedSet.Contains(neighbor))
-                {
-                    continue;
-                }
-
-                double tentativeGScore = gScore[current] + edge.cost; 
-
-                if(!gScore.ContainsKey(neighbor) || tentativeGScore < gScore[neighbor])
-                {
-                    gScore[neighbor] = tentativeGScore;
-
-                    cameFrom[neighbor] = current;
-
-                    fScore[neighbor] = gScore[neighbor] + CalculateHeuristic(neighbor, goal, minTraversableEdgeCost);
-
-                    if (!openSet.Contains(neighbor))
-                    {
-                        openSet.Add(neighbor);
-                    }
-                }
-            }
-
         }
 
         return new List<LunarNode>();
     }
-
-
-    
-private double CalculateHeuristic(
-    LunarNode current, LunarNode goal, double minTraversableEdgeCost)
-{
-    int rowDifference = System.Math.Abs(goal.row - current.row);
-    int colDifference = System.Math.Abs(goal.col - current.col);
-
-    int minimumMoves = System.Math.Max(rowDifference, colDifference);
-
-    return minimumMoves * minTraversableEdgeCost;
-}
-
-
-    private List<LunarNode> ReconstructPath(
-        Dictionary<LunarNode, LunarNode> cameFrom, LunarNode current)
-    {
-        
-        List<LunarNode> path = new List<LunarNode>();
-
-        path.Add(current);
-
-        while(cameFrom.ContainsKey(current))
-        {
-            current = cameFrom[current];
-            path.Add(current);
-
-        }
-            path.Reverse();
-            return path;
-    }
-    
-
-
 }

@@ -25,7 +25,7 @@ public class MecanumRoverController : MonoBehaviour
     private float strafe;
     private float turn;
 
-    private bool autonomousMode = false;
+    private bool autonomousMode;
 
     private float frontLeftSpeed;
     private float frontRightSpeed;
@@ -39,72 +39,42 @@ public class MecanumRoverController : MonoBehaviour
 
     void Update()
     {
+        if (autonomousMode) return;
 
-         if (autonomousMode)
-    {
-        return;
+        float forward = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
+        float sideways = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
+        float rotation = (Input.GetKey(KeyCode.E) ? 1f : 0f) - (Input.GetKey(KeyCode.Q) ? 1f : 0f);
+        var movement = Vector2.ClampMagnitude(new Vector2(sideways, forward), 1f);
+        ApplyInput(movement.y, movement.x, rotation);
     }
 
-
-        speed = 0f;
-        strafe = 0f;
-        turn = 0f;
-
-        // forward/backward
-        if (Input.GetKey(KeyCode.W)) speed += 1f;
-        if (Input.GetKey(KeyCode.S)) speed -= 1f;
-
-        // sideways movement
-        if (Input.GetKey(KeyCode.D)) strafe += 1f;
-        if (Input.GetKey(KeyCode.A)) strafe -= 1f;
-
-        // rotation in place
-        if (Input.GetKey(KeyCode.E)) turn += 1f;
-        if (Input.GetKey(KeyCode.Q)) turn -= 1f;
-
-        // normalize diagonal movement
-        Vector2 input = Vector2.ClampMagnitude(
-            new Vector2(strafe, speed), 1f
-        );
-
-        strafe = input.x;
-        speed = input.y;
-
-        CalculateWheelSpeeds();
-    }
-
-
-public void SetAutonomousInput(float forward, float sideways, float rotation)
-{
-    autonomousMode = true;
-
-    speed = Mathf.Clamp(forward, -1f, 1f);
-    strafe = Mathf.Clamp(sideways, -1f, 1f);
-    turn = Mathf.Clamp(rotation, -1f, 1f);
-
-    CalculateWheelSpeeds();
-}
-
-
-public void StopAutonomous()
+    public void SetAutonomousInput(float forward, float sideways, float rotation)
     {
         autonomousMode = true;
-
-        speed = 0f;
-        strafe =0f;
-        turn = 0f;
-
-        CalculateWheelSpeeds();
+        ApplyInput(Mathf.Clamp(forward, -1f, 1f), Mathf.Clamp(sideways, -1f, 1f),
+            Mathf.Clamp(rotation, -1f, 1f));
     }
 
+    public void StopAutonomous()
+    {
+        autonomousMode = true;
+        ApplyInput(0f, 0f, 0f);
+    }
 
-public void ResumeManualControl()
-{
-    StopAutonomous();
-    autonomousMode = false;
-}
+    public void ResumeManualControl()
+    {
+        StopAutonomous();
+        autonomousMode = false;
+    }
 
-
+    void ApplyInput(float forward, float sideways, float rotation)
+    {
+        if (speed == forward && strafe == sideways && turn == rotation) return;
+        speed = forward;
+        strafe = sideways;
+        turn = rotation;
+        CalculateWheelSpeeds();
+    }
 
     void CalculateWheelSpeeds()
     {
@@ -117,13 +87,9 @@ public void ResumeManualControl()
         rearRightSpeed = speed + strafe - turn;
 
         // normalize wheel commands
-        float max = Mathf.Max(
-            1f,
-            Mathf.Abs(frontLeftSpeed),
-            Mathf.Abs(frontRightSpeed),
-            Mathf.Abs(rearLeftSpeed),
-            Mathf.Abs(rearRightSpeed)
-        );
+        float frontMax = Mathf.Max(Mathf.Abs(frontLeftSpeed), Mathf.Abs(frontRightSpeed));
+        float rearMax = Mathf.Max(Mathf.Abs(rearLeftSpeed), Mathf.Abs(rearRightSpeed));
+        float max = Mathf.Max(1f, Mathf.Max(frontMax, rearMax));
 
         frontLeftSpeed /= max;
         frontRightSpeed /= max;

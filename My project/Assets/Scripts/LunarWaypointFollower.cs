@@ -1,265 +1,122 @@
-using UnityEngine;
 using System.Collections.Generic;
 using CesiumForUnity;
+using UnityEngine;
 
+[DefaultExecutionOrder(-10)]
 public class LunarWaypointFollower : MonoBehaviour
 {
     public MecanumRoverController roverController;
     public CesiumGeoreference moonGeoreference;
 
-    private List <Vector3> pathPoints = new List<Vector3>();
-    private int segmentIndex = 0;
-    private bool isFollowingPath = false;
+    const float WaypointRadius = 0.35f;
+    const float LookAheadMeters = 0.75f;
+    const float AutonomousThrottle = 0.2f;
+    readonly List<Vector3> pathPoints = new List<Vector3>();
+    int segmentIndex;
+    bool isFollowingPath;
 
     public void SetPath(List<LunarNode> path)
     {
+        if (isFollowingPath && roverController != null) roverController.StopAutonomous();
+        isFollowingPath = false;
         pathPoints.Clear();
         segmentIndex = 0;
+        if (path == null || path.Count < 2 || moonGeoreference == null) return;
 
-        if(path == null || path.Count < 2 || moonGeoreference == null)
+        foreach (var node in path)
         {
+            var fixedPosition = moonGeoreference.ellipsoid.LongitudeLatitudeHeightToCenteredFixed(node.position);
+            var local = moonGeoreference.TransformEarthCenteredEarthFixedPositionToUnity(fixedPosition);
+            var point = moonGeoreference.transform.TransformPoint(new Vector3((float)local.x, (float)local.y, (float)local.z));
+            if (pathPoints.Count == 0 || (OnPlane(point) - OnPlane(pathPoints[pathPoints.Count - 1])).sqrMagnitude >= 0.0001f)
+                pathPoints.Add(point);
+        }
+        Debug.Log($"Rover received {pathPoints.Count} A* path points.", this);
+    }
+
+    [ContextMenu("Place Rover At Path Start")]
+    public void PlaceRoverAtPathStart()
+    {
+        if (!Application.isPlaying || roverController == null || moonGeoreference == null || pathPoints.Count < 2 ||
+            !roverController.TryGetComponent<Rigidbody>(out var body))
+        {
+            Debug.LogWarning("Cannot reposition the rover. Check Play mode, the rover Rigidbody and the planned route.", this);
             return;
         }
 
-    foreach (LunarNode node in path)
+        isFollowingPath = false;
+        roverController.StopAutonomous();
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.position = pathPoints[0] + Vector3.up * 10f;
+    }
+
+    [ContextMenu("Start Following A* Path")]
+    public void StartFollowingPath()
+    {
+        if (!Application.isPlaying || roverController == null || pathPoints.Count < 2)
         {
-            var moonPosition =
-                moonGeoreference.ellipsoid.LongitudeLatitudeHeightToCenteredFixed(node.position);
-
-            var localPosition = 
-                moonGeoreference.TransformEarthCenteredEarthFixedPositionToUnity(moonPosition);
-
-             Vector3 worldPosition =
-             moonGeoreference.transform.TransformPoint(
-                  new Vector3(
-                    (float)localPosition.x,
-                    (float)localPosition.y,
-                    (float)localPosition.z
-        )
-    );
-
-            pathPoints.Add(worldPosition);
-
-
+            Debug.LogWarning("Cannot start navigation. Check Play mode, the rover and the planned route.", this);
+            return;
         }
-
-        Debug.Log("Rover received " + pathPoints.Count + " A* path points ");
-
-        if (roverController != null)
-{
-    float startDistance = Vector3.Distance(
-        roverController.transform.position,
-        pathPoints[0]
-    );
-
-    Debug.Log("Rover distance from A* start: " + startDistance + " meters");
-}
-else
-{
-    Debug.LogError("Rover controller reference is missing!");
-}
-
-
-
+        if ((OnPlane(pathPoints[0]) - OnPlane(roverController.transform.position)).sqrMagnitude > 25f)
+        {
+            Debug.LogWarning("Rover is too far from the A* path start.", this);
+            return;
+        }
+        segmentIndex = 0;
+        roverController.StopAutonomous();
+        isFollowingPath = true;
     }
 
-
-[ContextMenu("Place Rover At Path Start")]
-public void PlaceRoverAtPathStart()
-{
-    if (!Application.isPlaying)
+    void FixedUpdate()
     {
-        Debug.LogWarning("Only reposition the rover during Play Mode.");
-        return;
-    }
+        if (!isFollowingPath || roverController == null) return;
 
-    if (roverController == null || moonGeoreference == null || pathPoints.Count < 2)
-    {
-        Debug.LogError("Rover, Moon Georeference, or A* path is missing!");
-        return;
-    }
+        var rover = roverController.transform;
+        var position = OnPlane(rover.position);
+        while (segmentIndex < pathPoints.Count - 1 &&
+            (position - OnPlane(pathPoints[segmentIndex + 1])).sqrMagnitude < WaypointRadius * WaypointRadius)
+            segmentIndex++;
 
-    Rigidbody rb = roverController.GetComponent<Rigidbody>();
-
-    if (rb == null)
-    {
-        Debug.LogError("Rover Rigidbody not found!");
-        return;
-    }
-
-    Vector3 startPosition = pathPoints[0] + Vector3.up * 10f;
-
-    rb.linearVelocity = Vector3.zero;
-    rb.angularVelocity = Vector3.zero;
-    rb.position = startPosition;
-
-    Debug.Log("Rover repositioned to A* path start!");
-}
-
-
-[ContextMenu("Start Following A* Path")]
-public void StartFollowingPath()
-{
-    if (!Application.isPlaying || roverController == null || pathPoints.Count < 2)
-    {
-        Debug.LogWarning("Cannot start navigation. Check rover and A* path.");
-        return;
-    }
-
-    Vector3 offset = pathPoints[0] - roverController.transform.position;
-
-    offset.y = 0f;
-
-    if (offset.magnitude > 5f)
-    {
-        Debug.LogWarning("Rover is too far from the A* path start!");
-        return;
-    }
-
-    segmentIndex = 0;
-    isFollowingPath = true;
-
-    roverController.StopAutonomous();
-
-    Debug.Log("A* navigation initialized!");
-}
-
-
-private Vector3 GetClosestPointOnSegment(Vector3 roverPosition, Vector3 start, Vector3 end)
-{
-    
-    roverPosition.y = 0f;
-    start.y = 0f;
-    end.y = 0f;
-
-    
-    Vector3 segment = end - start;
-
-    if (segment.sqrMagnitude < 0.0001f)
-    {
-        return start;
-    }
-
-    
-    float t = Vector3.Dot(roverPosition - start, segment) / segment.sqrMagnitude;
-
-    t = Mathf.Clamp01(t);
-
-    return start + segment * t;
-}
-
-
-void FixedUpdate()
-{
-    if (!isFollowingPath || roverController == null || pathPoints.Count < 2)
-    {
-        return;
-    }
-
-    
-    Vector3 roverPosition = roverController.transform.position;
-    Vector3 start = pathPoints[segmentIndex];
-    Vector3 end = pathPoints[segmentIndex + 1];
-
-    
-    roverPosition.y = 0f;
-    start.y = 0f;
-    end.y = 0f;
-
-    
-    if (Vector3.Distance(roverPosition, end) < 0.35f)
-    {
-        segmentIndex++;
-
-        
         if (segmentIndex >= pathPoints.Count - 1)
         {
             isFollowingPath = false;
             roverController.StopAutonomous();
-            Debug.Log("Rover reached A* destination!");
+            Debug.Log("Rover reached A* destination!", this);
+            return;
         }
 
-        return;
+        var start = OnPlane(pathPoints[segmentIndex]);
+        var segment = OnPlane(pathPoints[segmentIndex + 1]) - start;
+        float length = segment.magnitude;
+        var direction = segment / length;
+        float progress = Mathf.Clamp(Vector3.Dot(position - start, direction), 0, length);
+        var target = start + direction * Mathf.Min(progress + LookAheadMeters, length);
+        var command = (target - position).normalized;
+        roverController.SetAutonomousInput(
+            AutonomousThrottle * Vector3.Dot(command, OnPlane(rover.forward).normalized),
+            AutonomousThrottle * Vector3.Dot(command, OnPlane(rover.right).normalized), 0f);
     }
 
-    Vector3 segment = end - start;
-
-    if (segment.sqrMagnitude < 0.0001f)
+    [ContextMenu("Check Navigation Progress")]
+    public void CheckNavigationProgress()
     {
-        segmentIndex++;
-        return;
+        if (roverController == null || pathPoints.Count < 2)
+        {
+            Debug.LogWarning("No rover or valid path.", this);
+            return;
+        }
+        var next = pathPoints[Mathf.Min(segmentIndex + 1, pathPoints.Count - 1)];
+        float distance = (OnPlane(next) - OnPlane(roverController.transform.position)).magnitude;
+        Debug.Log($"Segment {segmentIndex}/{pathPoints.Count - 1}. Next waypoint {distance:F2} m away. Active: {isFollowingPath}.", this);
     }
 
-    Vector3 direction = segment.normalized;
-
-    
-    Vector3 closestPoint =
-        GetClosestPointOnSegment(roverPosition, start, end);
-
-    
-    float progress = Vector3.Dot(closestPoint - start, direction);
-
-    Vector3 targetPoint = start + direction *
-        Mathf.Min(progress + 0.75f, segment.magnitude);
-
-    
-    Vector3 correction = targetPoint - roverPosition;
-
-    if (correction.sqrMagnitude < 0.0001f)
+    void OnDisable()
     {
-        roverController.StopAutonomous();
-        return;
+        if (isFollowingPath && roverController != null) roverController.ResumeManualControl();
+        isFollowingPath = false;
     }
 
-    Vector3 desiredDirection = correction.normalized;
-
-    
-    Vector3 roverForward = roverController.transform.forward;
-    Vector3 roverRight = roverController.transform.right;
-
-    roverForward.y = 0f;
-    roverRight.y = 0f;
-
-    float forward = Vector3.Dot(
-        desiredDirection, roverForward.normalized);
-
-    float sideways = Vector3.Dot(
-        desiredDirection, roverRight.normalized);
-
-    
-    roverController.SetAutonomousInput(
-        forward * 0.2f,
-        sideways * 0.2f,
-        0f
-    );
-}
-
-
-
-[ContextMenu("Check Navigation Progress")]
-public void CheckNavigationProgress()
-{
-    if (roverController == null || pathPoints.Count < 2)
-    {
-        Debug.LogWarning("No rover or valid path!");
-        return;
-    }
-
-    Vector3 roverPosition = roverController.transform.position;
-    Vector3 nextPoint = pathPoints[
-        Mathf.Min(segmentIndex + 1, pathPoints.Count - 1)
-    ];
-
-    Vector3 difference = nextPoint - roverPosition;
-    difference.y = 0f;
-
-    Debug.Log("Current Segment: " + segmentIndex);
-    Debug.Log("Total Segments: " + (pathPoints.Count - 1));
-    Debug.Log("Distance to Next Waypoint: " + difference.magnitude);
-    Debug.Log("Navigation Active: " + isFollowingPath);
-}
-
-
-
-
+    static Vector3 OnPlane(Vector3 point) => new Vector3(point.x, 0f, point.z);
 }
