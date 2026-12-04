@@ -25,6 +25,8 @@ public class MecanumRoverController : MonoBehaviour
     private float strafe;
     private float turn;
 
+    private bool autonomousMode = false;
+
     private float frontLeftSpeed;
     private float frontRightSpeed;
     private float rearLeftSpeed;
@@ -37,6 +39,13 @@ public class MecanumRoverController : MonoBehaviour
 
     void Update()
     {
+
+         if (autonomousMode)
+    {
+        return;
+    }
+
+
         speed = 0f;
         strafe = 0f;
         turn = 0f;
@@ -63,6 +72,39 @@ public class MecanumRoverController : MonoBehaviour
 
         CalculateWheelSpeeds();
     }
+
+
+public void SetAutonomousInput(float forward, float sideways, float rotation)
+{
+    autonomousMode = true;
+
+    speed = Mathf.Clamp(forward, -1f, 1f);
+    strafe = Mathf.Clamp(sideways, -1f, 1f);
+    turn = Mathf.Clamp(rotation, -1f, 1f);
+
+    CalculateWheelSpeeds();
+}
+
+
+public void StopAutonomous()
+    {
+        autonomousMode = true;
+
+        speed = 0f;
+        strafe =0f;
+        turn = 0f;
+
+        CalculateWheelSpeeds();
+    }
+
+
+public void ResumeManualControl()
+{
+    StopAutonomous();
+    autonomousMode = false;
+}
+
+
 
     void CalculateWheelSpeeds()
     {
