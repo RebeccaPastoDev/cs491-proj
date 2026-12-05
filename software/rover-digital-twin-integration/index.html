@@ -1,0 +1,1916 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://github.com/zaveus/cs491-proj.git/software/rover-digital-twin-integration/">
+      
+      
+        <link rel="prev" href="../rover-UI/">
+      
+      
+        <link rel="next" href="../unity-scripts/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Lunar Rover Digital Twin — Rover and Integration - Rutgers + Rowan NASA Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Merriweather+Sans:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Merriweather Sans";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="amber" data-md-color-accent="brown">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lunar-rover-digital-twin-rover-and-integration" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Rutgers + Rowan NASA Documentation" class="md-header__button md-logo" aria-label="Rutgers + Rowan NASA Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m13.13 22.19-1.63-3.83c1.57-.58 3.04-1.36 4.4-2.27zM5.64 12.5l-3.83-1.63 6.1-2.77C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39S16.66.269 11 5.93c-2.19 2.19-3.5 4.6-4.35 6.71-.28.75-.09 1.57.46 2.13l2.13 2.12c.55.56 1.37.74 2.12.46A19.1 19.1 0 0 0 18.07 13c5.66-5.66 3.54-10.61 3.54-10.61m-7.07 7.07c-.78-.78-.78-2.05 0-2.83s2.05-.78 2.83 0c.77.78.78 2.05 0 2.83s-2.05.78-2.83 0m-5.66 7.07-1.41-1.41zM6.24 22l3.64-3.64c-.34-.09-.67-.24-.97-.45L4.83 22zM2 22h1.41l4.77-4.76-1.42-1.41L2 20.59zm0-2.83 4.09-4.08c-.21-.3-.36-.62-.45-.97L2 17.76z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Rutgers + Rowan NASA Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lunar Rover Digital Twin — Rover and Integration
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="amber" data-md-color-accent="brown"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="blue"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Rutgers + Rowan NASA Documentation" class="md-nav__button md-logo" aria-label="Rutgers + Rowan NASA Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m13.13 22.19-1.63-3.83c1.57-.58 3.04-1.36 4.4-2.27zM5.64 12.5l-3.83-1.63 6.1-2.77C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39S16.66.269 11 5.93c-2.19 2.19-3.5 4.6-4.35 6.71-.28.75-.09 1.57.46 2.13l2.13 2.12c.55.56 1.37.74 2.12.46A19.1 19.1 0 0 0 18.07 13c5.66-5.66 3.54-10.61 3.54-10.61m-7.07 7.07c-.78-.78-.78-2.05 0-2.83s2.05-.78 2.83 0c.77.78.78 2.05 0 2.83s-2.05.78-2.83 0m-5.66 7.07-1.41-1.41zM6.24 22l3.64-3.64c-.34-.09-.67-.24-.97-.45L4.83 22zM2 22h1.41l4.77-4.76-1.42-1.41L2 20.59zm0-2.83 4.09-4.08c-.21-.3-.36-.62-.45-.97L2 17.76z"/></svg>
+
+    </a>
+    Rutgers + Rowan NASA Documentation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../engineering/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Engineering
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Engineering
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Systems & requirements
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Systems & requirements
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../engineering/system-requirements/index.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    None
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../engineering/rover-design/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rover Design
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rover Design
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../engineering/electrical-power/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Electrical & power
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Electrical & power
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../engineering/bill-of-materials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bill of materials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Bill of materials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../engineering/integration-testing/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration & testing
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Integration & testing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Software
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Software
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../unity-digital-twin/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unity Digital Twin
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Unity Digital Twin
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../unity-digital-twin/digital-twin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Digital twin
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../unity-digital-twin/rover-physics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rover physics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../unity-VR/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unity VR
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Unity VR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../path-finding-algorithm/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Path-finding algorithm
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Path-finding algorithm
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rover-UI/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rover UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="./" class="md-nav__link md-nav__link--active">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rover & digital twin integration
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Rover & digital twin integration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../unity-scripts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unity Scripts
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Unity Scripts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-system-architecture-and-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. System architecture and ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-physical-rover-and-development-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Physical rover and development setup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Physical rover and development setup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#runtime-containers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime containers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#environment-separation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment separation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-ros-2-communication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. ROS 2 communication
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. ROS 2 communication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-only-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read-only diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-qt-interface-and-control-arbiter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Qt interface and Control Arbiter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Qt interface and Control Arbiter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#build-and-launch-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build and launch context
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-unitybridge-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. UnityBridge integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. UnityBridge integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#starting-the-bridge" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Starting the bridge
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-telemetry-and-mission-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Telemetry and mission contract
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Telemetry and mission contract">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mission-and-coordinate-conversion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mission and coordinate conversion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-recording-and-validation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Recording and validation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Recording and validation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#regression-testing-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Regression testing reference
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="lunar-rover-digital-twin-rover-and-integration">Lunar Rover Digital Twin — Rover and Integration</h1>
+<p>Technical reference for developers maintaining the rover and integration subsystems.</p>
+<h2 id="1-system-architecture-and-ownership">1. System architecture and ownership</h2>
+<p>The project separates virtual mission planning, middleware, and physical control. Unity and A* supply the virtual environment and planned waypoints. Middleware validates and translates mission data; the Path Follower requests motion. The Control Arbiter is the authority for approved velocity output.</p>
+<div class="highlight"><pre><span></span><code>flowchart TD
+ U[Unity + A*] &lt;--&gt; M[Unified middleware + Path Follower]
+ M --&gt;|/cmd_vel_auto| A[Control Arbiter]
+ Q[Qt interface] --&gt;|/cmd_vel_manual| A
+ A --&gt;|Authorized manual output| R[Physical rover]
+ R -.-&gt;|Telemetry| Q
+</code></pre></div>
+<p>Ownership: Unity and A* developers own virtual planning and visualization; the middleware team owns unified middleware and Path Follower development; the rover integration lead owns Qt, Control Arbiter, physical hardware and hardware validation. The bridge is a shared integration boundary. Physical autonomous output is disabled; the autonomous pipeline has been tested with a mock rover only.</p>
+<h2 id="2-physical-rover-and-development-setup">2. Physical rover and development setup</h2>
+<p>The Yahboom YB-EET01 V2.0 is a terrestrial prototype, not lunar-rated hardware. Its ESP32-S3 communicates with a micro-ROS Agent over Wi-Fi/UDP (port 8090). The agent exposes rover messages to ROS 2 Humble. Motors and wheel encoders support movement and estimated odometry; LiDAR, IMU and battery measurements provide telemetry.</p>
+<table>
+<thead>
+<tr>
+<th>Tool / component</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows, WSL 2, Ubuntu</td>
+<td>Linux development environment</td>
+</tr>
+<tr>
+<td>Docker</td>
+<td>Consistent ROS and isolated test environments</td>
+</tr>
+<tr>
+<td>ROS 2 Humble / micro-ROS</td>
+<td>Topics, services and embedded communication</td>
+</tr>
+<tr>
+<td>Qt / C++ / CMake</td>
+<td>Desktop interface and build system</td>
+</tr>
+<tr>
+<td>Python 3 / WebSockets</td>
+<td>Control, middleware, recording and testing</td>
+</tr>
+<tr>
+<td>Git / GitHub</td>
+<td>Version control and team collaboration</td>
+</tr>
+</tbody>
+</table>
+<h3 id="runtime-containers">Runtime containers</h3>
+<table>
+<thead>
+<tr>
+<th>Container</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>yahboom-micro-ros-agent</td>
+<td>UDP bridge to embedded rover</td>
+</tr>
+<tr>
+<td>yahboom-ros2</td>
+<td>ROS nodes and development tools</td>
+</tr>
+<tr>
+<td>lunar-rover-qt-gui</td>
+<td>Qt desktop application</td>
+</tr>
+<tr>
+<td>arps-live-integration-test</td>
+<td>Temporary network-isolated integration tests</td>
+</tr>
+</tbody>
+</table>
+<h3 id="environment-separation">Environment separation</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Physical manual</th>
+<th>Simulation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ROS_DOMAIN_ID</td>
+<td>20</td>
+<td>77</td>
+</tr>
+<tr>
+<td>ROS_LOCALHOST_ONLY</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Approved output</td>
+<td>/cmd_vel (explicit enable)</td>
+<td>/cmd_vel_arbiter_test</td>
+</tr>
+</tbody>
+</table>
+<p>Source /opt/ros/humble/setup.bash before using ROS commands. Simulation tests also use network isolation and application guards; domain separation alone is not a safety guarantee. The rover and agent must share reachable network settings for physical communication.</p>
+<h2 id="3-ros-2-communication">3. ROS 2 communication</h2>
+<p>Topics carry continuous messages; services provide request-response authorization. Qt subscribes directly to sensor topics. The read-only UnityBridge adapter normalizes ROS messages into JSON. Sensor subscriptions use compatible sensor-data QoS settings.</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Message type / purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/battery</td>
+<td>std_msgs/msg/UInt16; raw voltage ÷ 10</td>
+</tr>
+<tr>
+<td>/odom_raw</td>
+<td>nav_msgs/msg/Odometry; pose and velocity</td>
+</tr>
+<tr>
+<td>/imu</td>
+<td>sensor_msgs/msg/Imu; inertial measurements</td>
+</tr>
+<tr>
+<td>/scan</td>
+<td>sensor_msgs/msg/LaserScan; distance readings</td>
+</tr>
+<tr>
+<td>/cmd_vel_manual</td>
+<td>geometry_msgs/msg/Twist; Qt requests</td>
+</tr>
+<tr>
+<td>/cmd_vel_auto</td>
+<td>geometry_msgs/msg/Twist; Path Follower requests</td>
+</tr>
+<tr>
+<td>/cmd_vel_arbiter_test</td>
+<td>geometry_msgs/msg/Twist; simulation output</td>
+</tr>
+<tr>
+<td>/cmd_vel</td>
+<td>geometry_msgs/msg/Twist; physical output</td>
+</tr>
+<tr>
+<td>/mission/path</td>
+<td>nav_msgs/msg/Path; ordered waypoints</td>
+</tr>
+<tr>
+<td>/mission/status</td>
+<td>std_msgs/msg/String; JSON mission status</td>
+</tr>
+<tr>
+<td>/control_state</td>
+<td>std_msgs/msg/String; JSON arbiter status</td>
+</tr>
+</tbody>
+</table>
+<h3 id="services">Services</h3>
+<p>Control services use std_srvs/srv/Trigger: /control/authorize_manual, /control/authorize_auto, /control/disarm, /control/stop and /control/reset_stop. Path Follower services include /mission/authorize and /mission/cancel. Resetting STOP returns the arbiter to IDLE, not to authorized movement.</p>
+<h3 id="read-only-diagnostics">Read-only diagnostics</h3>
+<div class="highlight"><pre><span></span><code><span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+ros2<span class="w"> </span>topic<span class="w"> </span>list
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/odom_raw<span class="w"> </span>--once
+ros2<span class="w"> </span>topic<span class="w"> </span><span class="nb">echo</span><span class="w"> </span>/battery<span class="w"> </span>--once
+ros2<span class="w"> </span>topic<span class="w"> </span>info<span class="w"> </span>/odom_raw<span class="w"> </span>--verbose
+ros2<span class="w"> </span>node<span class="w"> </span>list
+ros2<span class="w"> </span>service<span class="w"> </span>list
+</code></pre></div>
+<p>Use the appropriate ROS environment. Do not publish directly to movement topics during routine diagnostics.</p>
+<h2 id="4-qt-interface-and-control-arbiter">4. Qt interface and Control Arbiter</h2>
+<p>The C++ Qt interface displays battery, odometry, IMU, LiDAR, connection status and control feedback. It distinguishes requested velocity from measured movement. Manual control requires authorization; directional buttons use hold-to-move behavior and request zero on release. Focus loss and unavailable feedback disable controls.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDLE</td>
+<td>No movement authorized</td>
+</tr>
+<tr>
+<td>MANUAL</td>
+<td>Manual requests permitted</td>
+</tr>
+<tr>
+<td>AUTO</td>
+<td>Autonomous requests permitted in simulation only</td>
+</tr>
+<tr>
+<td>STOP_LATCHED</td>
+<td>Movement prohibited until explicit reset</td>
+</tr>
+</tbody>
+</table>
+<p>The Python arbiter starts idle and checks authorization, command age, odometry age, finite values, supported axes and velocity limits. Manual control can take priority over AUTO in simulation. The command and odometry timeouts are 0.5 seconds; approved output is published at approximately 20 Hz.</p>
+<table>
+<thead>
+<tr>
+<th>Command limits</th>
+<th>Linear</th>
+<th>Angular</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simulation</td>
+<td>0.10 m/s</td>
+<td>0.30 rad/s</td>
+</tr>
+<tr>
+<td>Physical manual</td>
+<td>0.05 m/s</td>
+<td>0.15 rad/s</td>
+</tr>
+</tbody>
+</table>
+<p>These are command limits, not verified physical speed limits. Measured odometry can exceed commanded limits; investigate discrepancies before relying on physical speed estimates. The software STOP latch is not a certified emergency stop. An independent embedded watchdog stopping within one second has not been demonstrated. Physical operation requires supervision and access to the power switch.</p>
+<h3 id="build-and-launch-context">Build and launch context</h3>
+<p>The existing ROS-enabled development container builds the Qt application with CMake. The GUI runs in the Qt container with WSLg display support. The following build command assumes the existing configured build directory; it is not a fresh-install recipe.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>yahboom-ros2<span class="w"> </span>bash<span class="w"> </span>-lc<span class="w"> </span><span class="s1">'source /opt/ros/humble/setup.bash &amp;&amp; cmake --build /root/LunarRoverUI/build_ros -j1'</span>
+</code></pre></div>
+<p>The physical configuration requires explicit enablement of arbiter output and matching ROS settings. Physical autonomous authorization is rejected. Use the isolated simulation environment for navigation development.</p>
+<h2 id="5-unitybridge-integration">5. UnityBridge integration</h2>
+<p>UnityBridge is a Python WebSocket server providing a JSON interface for telemetry and mission validation. The default endpoint is ws://127.0.0.1:8765; dynamic packets are sent approximately every 100 ms. The endpoint is local-only and unauthenticated; do not expose it publicly. Unity and the server need compatible host/network placement.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Source / dependency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>recorded</td>
+<td>Original static snapshot; no ROS</td>
+</tr>
+<tr>
+<td>live / synthetic</td>
+<td>Generated changing telemetry; no ROS</td>
+</tr>
+<tr>
+<td>playback</td>
+<td>Historical physical sensor recording; no ROS</td>
+</tr>
+<tr>
+<td>live / ros</td>
+<td>Read-only ROS 2 subscriptions; isolated domain 77</td>
+</tr>
+</tbody>
+</table>
+<h3 id="starting-the-bridge">Starting the bridge</h3>
+<p>Run from <code>RoverIntegration/UnityBridge</code> in a checkout containing the extended bridge. Python and the requirements file are needed. The tested WebSockets version is 10.4.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+python<span class="w"> </span>unity_bridge_live.py<span class="w"> </span>--mode<span class="w"> </span>recorded
+python<span class="w"> </span>unity_bridge_live.py<span class="w"> </span>--mode<span class="w"> </span>live<span class="w"> </span>--source<span class="w"> </span>synthetic
+python<span class="w"> </span>unity_bridge_live.py<span class="w"> </span>--mode<span class="w"> </span>playback
+</code></pre></div>
+<p>Choose one server mode at a time. Playback starts immediately, runs once at original speed by default, and uses the neighboring RoverTelemetry archive. Restart to replay; --playback-speed changes timing. Specify the server port explicitly when running the mock client to avoid mismatched defaults.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>mock_live_client.py<span class="w"> </span>--uri<span class="w"> </span>ws://127.0.0.1:8765
+</code></pre></div>
+<p>For ROS mode, run the following in an isolated ROS 2 Humble environment. Start ros2_synthetic_publishers.py in a second terminal with the same ROS settings to supply test messages.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">source</span><span class="w"> </span>/opt/ros/humble/setup.bash
+<span class="nb">export</span><span class="w"> </span><span class="nv">ROS_DOMAIN_ID</span><span class="o">=</span><span class="m">77</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">ROS_LOCALHOST_ONLY</span><span class="o">=</span><span class="m">1</span>
+python3<span class="w"> </span>unity_bridge_live.py<span class="w"> </span>--mode<span class="w"> </span>live<span class="w"> </span>--source<span class="w"> </span>ros
+</code></pre></div>
+<p>The ROS adapter has been tested with synthetic ROS publishers, not direct physical rover telemetry. Validate the Unity application separately against the backend before deploying changes.</p>
+<h2 id="6-telemetry-and-mission-contract">6. Telemetry and mission contract</h2>
+<p>Dynamic packets use schema version 1.0. The original static mode retains its legacy packet format. The dynamic fields below are intended for HUD and rover visualization.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>type / schema_version</td>
+<td>Message category / protocol version</td>
+</tr>
+<tr>
+<td>telemetry_mode / source</td>
+<td>Recorded or live classification / origin</td>
+</tr>
+<tr>
+<td>rover_id / timestamp_utc</td>
+<td>Rover identity / packet generation time</td>
+</tr>
+<tr>
+<td>is_live</td>
+<td>Fresh dynamic data; false for historical playback</td>
+</tr>
+<tr>
+<td>physical_execution_enabled</td>
+<td>False in bridge telemetry; not a motor safety mechanism</td>
+</tr>
+<tr>
+<td>battery / odometry / imu / lidar</td>
+<td>Normalized sensor payloads</td>
+</tr>
+<tr>
+<td>mission / control</td>
+<td>Status objects when available</td>
+</tr>
+<tr>
+<td>streams</td>
+<td>Per-stream freshness, age, timestamps and errors</td>
+</tr>
+</tbody>
+</table>
+<p>Freshness states are never_received, fresh and stale. The default threshold is three seconds; stale payloads become null. Invalid LiDAR ranges become null. Playback freshness refers to replayed samples, not current hardware. Historical mission and control payloads are excluded.</p>
+<h3 id="mission-and-coordinate-conversion">Mission and coordinate conversion</h3>
+<p>Mission requests include an identifier, name, coordinate frame and ordered waypoints. The bridge validates the request and returns a mission acknowledgment; acceptance does not authorize motion. A separate test-only ROS ingress forwards validated waypoints to the Path Follower. The tested mock mission uses the fetch_water mission name.</p>
+<div class="highlight"><pre><span></span><code>ROS X = Unity Z * 0.03048
+ROS Y = -Unity X * 0.03048
+Unity X = -ROS Y / 0.03048
+Unity Z = ROS X / 0.03048
+</code></pre></div>
+<p>The provisional scale maps ten Unity units to one physical foot and assumes aligned origins and headings. Physical navigation needs calibration. Unity scripts should deserialize JSON, distinguish message types and sources, handle null/stale data and reconnects, convert coordinates, and update Unity objects on the main thread.</p>
+<h2 id="7-recording-and-validation">7. Recording and validation</h2>
+<p>ROS bag recording captures sensor measurements, movement requests, approved commands and control status using SQLite3 storage. Exporting the messages to JSON Lines allows offline analysis and playback without ROS 2.</p>
+<p>Recordings include <code>/battery</code>, <code>/odom_raw</code>, <code>/imu</code>, <code>/scan</code>, <code>/cmd_vel_manual</code>, <code>/cmd_vel</code> and <code>/control_state</code>. Never replay recorded movement commands into a physical ROS environment.</p>
+<p>Archive: RoverIntegration/RoverTelemetry/manual_drive_01.tar.gz. Contains metadata.yaml, manual_drive_01_0.db3 and manual_drive_01.jsonl under manual_drive_01/. Playback reads only the four sensor topics, preserves original sensor timestamps and relative timing, and does not publish ROS messages. Odometry is estimated, asynchronous and may contain discontinuities; it is not ground truth.</p>
+<h3 id="regression-testing-reference">Regression testing reference</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Observed result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control Arbiter</td>
+<td>16 core + 11 ROS integration + 3 configuration checks passed</td>
+</tr>
+<tr>
+<td>Qt / physical manual</td>
+<td>Elevated and supervised ground movement; release-to-stop observed</td>
+</tr>
+<tr>
+<td>Mock navigation pipeline</td>
+<td>Mission completed within 0.12 m arrival tolerance; final approved zero; no /cmd_vel publishers</td>
+</tr>
+<tr>
+<td>UnityBridge</td>
+<td>Static compatibility, synthetic telemetry, mission ACK and reconnect passed</td>
+</tr>
+<tr>
+<td>ROS telemetry adapter</td>
+<td>Six streams received; stale detection, recovery and changing odometry passed</td>
+</tr>
+<tr>
+<td>Historical playback</td>
+<td>Four sensor streams and changing recorded position observed</td>
+</tr>
+</tbody>
+</table>
+<p>The dropout test confirmed stale status after publishers stopped, not exact transition latency. Repeat regression tests after integrating or modifying components. Physical autonomous navigation must remain disabled until separately validated, including independent watchdog behavior.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.top", "navigation.indexes", "search.suggest", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
