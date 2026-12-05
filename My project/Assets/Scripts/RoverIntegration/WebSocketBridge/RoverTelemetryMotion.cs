@@ -3,10 +3,15 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class RoverTelemetryMotion : MonoBehaviour
 {
-    public enum MovementMode { ManualSimulation, RecordedPlayback }
+    public enum MovementMode { ManualSimulation, RecordedPlayback, LivePhysicalTracking }
     public MovementMode movementMode = MovementMode.RecordedPlayback;
     public UnityBridgeClient bridgeClient;
     public MecanumRoverController manualController;
+    [Header("Live Physical Tracking")]
+    public string physicalTelemetrySource = "";
+    public bool physicalTrackingCalibrated = false;
+
+    [Header("Movement Settings")]
     [Min(0.0001f)] public float metersPerUnityUnit = 0.03048f;
     [Min(0.01f)] public float positionGain = 5f;
     [Min(0.01f)] public float maxTrackingSpeed = 30f;
@@ -42,11 +47,14 @@ public class RoverTelemetryMotion : MonoBehaviour
     private Vector3 lastRecorded, target;
     private float lastHeading, targetYaw, alignment;
 
+    private MovementMode previousMode;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         if (manualController == null)
             manualController = GetComponent<MecanumRoverController>();
+        previousMode = movementMode;
     }
 
     void StopHorizontal()
@@ -70,8 +78,38 @@ public class RoverTelemetryMotion : MonoBehaviour
 
     void OnDisable() { if (rb != null) ReleaseMovement(); }
 
+    bool HasValidTelemetry()
+    {
+        if (bridgeClient == null || !bridgeClient.TelemetryActive ||
+            !bridgeClient.hasOdometry) return false;
+
+        if (movementMode == MovementMode.RecordedPlayback)
+            return !bridgeClient.isLive && !bridgeClient.physicalExecutionEnabled &&
+                (bridgeClient.telemetrySource == "recorded" ||
+                 bridgeClient.telemetrySource == "recorded_physical_rover");
+
+        if (movementMode == MovementMode.LivePhysicalTracking)
+            return physicalTrackingCalibrated &&
+                !string.IsNullOrWhiteSpace(physicalTelemetrySource) &&
+                bridgeClient.isLive &&
+                bridgeClient.telemetrySource == physicalTelemetrySource &&
+                bridgeClient.telemetrySource != "synthetic" &&
+                bridgeClient.telemetrySource != "ros2_unverified" &&
+                bridgeClient.telemetrySource != "recorded" &&
+                bridgeClient.telemetrySource != "recorded_physical_rover";
+
+        return false;
+    }
+
     void FixedUpdate()
     {
+        if (previousMode != movementMode)
+        {
+            ReleaseMovement();
+            anchored = false;
+            wheelSampleReady = false;
+            previousMode = movementMode;
+        }
         if (movementMode == MovementMode.ManualSimulation)
         {
             ReleaseMovement();
@@ -87,7 +125,7 @@ public class RoverTelemetryMotion : MonoBehaviour
         if (resetHold)
         {
             StopHorizontal();
-            playbackStatus = "Playback held after reset";
+            playbackStatus = "Tracking held after reset";
             return;
         }
         if (rb.isKinematic)
@@ -97,16 +135,14 @@ public class RoverTelemetryMotion : MonoBehaviour
             playbackStatus = "Waiting for terrain / physics";
             return;
         }
-        if (bridgeClient == null || !bridgeClient.TelemetryActive ||
-            !bridgeClient.hasOdometry || bridgeClient.isLive ||
-            bridgeClient.physicalExecutionEnabled ||
-            (bridgeClient.telemetrySource != "recorded" &&
-             bridgeClient.telemetrySource != "recorded_physical_rover"))
+        if (!HasValidTelemetry())
         {
             wheelSampleReady = false;
             anchored = false;
             StopHorizontal();
-            playbackStatus = "Waiting for recorded odometry";
+            playbackStatus = movementMode == MovementMode.LivePhysicalTracking
+                ? "Waiting for verified physical odometry"
+                : "Waiting for recorded odometry";
             return;
         }
         Vector3 p = bridgeClient.bridgePosition;
@@ -152,7 +188,9 @@ public class RoverTelemetryMotion : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
         rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, Quaternion.Euler(0f, targetYaw, 0f), maxTurnSpeed * Time.fixedDeltaTime));
         AnimateRecordedWheels();
-        playbackStatus = "Tracking recorded odometry";
+        playbackStatus = movementMode == MovementMode.LivePhysicalTracking
+            ? "Tracking live physical odometry"
+            : "Tracking recorded odometry";
     }
 
     void AnimateRecordedWheels()

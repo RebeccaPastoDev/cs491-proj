@@ -117,6 +117,18 @@ public class MissionController : MonoBehaviour
         TaskList = selectedTasks.Count == 0 ? "No tasks selected" : "";
         for (int i = 0; i < selectedTasks.Count; i++) TaskList += $"{i + 1:00} {selectedTasks[i]}\n";
     }
+    private MissionWaypoint[] GetMissionWaypoints()
+    {
+        // Temporary route until A* integration is ready.
+        return new MissionWaypoint[]
+        {
+            new MissionWaypoint(0f, 0f),
+            new MissionWaypoint(0f, 10f),
+            new MissionWaypoint(10f, 10f),
+            new MissionWaypoint(10f, 30f)
+        };
+    }
+
     public async void AssignMission()
     {
         // Refresh the selected tasks before submission.
@@ -177,14 +189,7 @@ public class MissionController : MonoBehaviour
         {
             mission_id = pendingMissionId,
 
-            // Valid temporary sample waypoints.
-            waypoints = new MissionWaypoint[]
-            {
-                new MissionWaypoint(0f, 0f),
-                new MissionWaypoint(0f, 10f),
-                new MissionWaypoint(10f, 10f),
-                new MissionWaypoint(10f, 30f)
-            }
+            waypoints = GetMissionWaypoints()
         };
 
         awaitingAcknowledgment = true;
