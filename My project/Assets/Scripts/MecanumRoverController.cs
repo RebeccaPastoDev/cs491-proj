@@ -150,24 +150,33 @@ public class MecanumRoverController : MonoBehaviour
 
     void AnimateWheels()
     {
-        SpinWheel(frontLeft, frontLeftSpeed);
-        SpinWheel(frontRight, frontRightSpeed);
-        SpinWheel(rearLeft, rearLeftSpeed);
-        SpinWheel(rearRight, rearRightSpeed);
+        float maxTravel = moveSpeed * Time.fixedDeltaTime;
+        SpinWheel(frontLeft, frontLeftSpeed * maxTravel);
+        SpinWheel(frontRight, frontRightSpeed * maxTravel);
+        SpinWheel(rearLeft, rearLeftSpeed * maxTravel);
+        SpinWheel(rearRight, rearRightSpeed * maxTravel);
     }
 
-    void SpinWheel(Transform wheel, float wheelSpeed)
+    // Kinematic path playback can roll the meshes while the drive controller is disabled.
+    public void RollWheelMeshes(float distanceMeters)
+    {
+        if (!animateWheels || distanceMeters == 0f)
+            return;
+
+        SpinWheel(frontLeft, distanceMeters);
+        SpinWheel(frontRight, distanceMeters);
+        SpinWheel(rearLeft, distanceMeters);
+        SpinWheel(rearRight, distanceMeters);
+    }
+
+    void SpinWheel(Transform wheel, float distanceMeters)
     {
         if (wheel == null)
             return;
 
         float radius = Mathf.Max(wheelRadius, 0.001f);
 
-        float angle =
-            (wheelSpeed * moveSpeed / radius) *
-            Mathf.Rad2Deg *
-            Time.fixedDeltaTime *
-            wheelAnimationMultiplier;
+        float angle = distanceMeters / radius * Mathf.Rad2Deg * wheelAnimationMultiplier;
 
         wheel.Rotate(
             transform.right,

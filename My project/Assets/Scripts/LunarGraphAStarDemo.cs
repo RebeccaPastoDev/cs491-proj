@@ -197,7 +197,10 @@ public class LunarGraphAStarDemo : MonoBehaviour
             double amount = Math.Min(advance, distance - segmentTravel);
             segmentTravel += amount; traveled += amount; advance -= amount;
             if (segment < route.segmentEnergyWh.Length) consumedWh += route.segmentEnergyWh[segment] * amount / distance;
+            var previousPosition = planner.rover.position;
             PlaceRover(math.lerp(a.position, b.position, segmentTravel / distance));
+            if (controller != null)
+                controller.RollWheelMeshes(Vector3.Distance(previousPosition, planner.rover.position));
             if (segmentTravel >= distance - 0.000001)
             {
                 segment++;
