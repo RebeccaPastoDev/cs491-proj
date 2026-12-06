@@ -8,6 +8,7 @@ public class LunarWaypointFollower : MonoBehaviour
     public CesiumGeoreference moonGeoreference;
 
     private List <Vector3> pathPoints = new List<Vector3>();
+    public IReadOnlyList<Vector3> PathPoints => pathPoints;
     private int segmentIndex = 0;
     private bool isFollowingPath = false;
 
