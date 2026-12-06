@@ -17,6 +17,39 @@ public class LunarWaypointFollower : MonoBehaviour
 
     public bool ReachedDestination { get; private set; } = false;
 
+
+private bool navigationPaused = false;
+
+public bool PauseNavigation()
+{
+    if (!isFollowingPath || roverController == null)
+        return false;
+
+    isFollowingPath = false;
+    navigationPaused = true;
+
+    roverController.StopAutonomous();
+
+    Debug.Log("A* navigation paused!");
+    return true;
+}
+
+public bool ResumeNavigation()
+{
+    if (!navigationPaused || !HasPath ||
+        roverController == null || ReachedDestination)
+        return false;
+
+    navigationPaused = false;
+    isFollowingPath = true;
+
+    roverController.StopAutonomous();
+
+    Debug.Log("A* navigation resumed!");
+    return true;
+}
+
+
     public void SetPath(List<LunarNode> path)
     {
         pathPoints.Clear();
