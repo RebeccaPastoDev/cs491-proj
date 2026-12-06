@@ -11,10 +11,16 @@ public class LunarWaypointFollower : MonoBehaviour
     private int segmentIndex = 0;
     private bool isFollowingPath = false;
 
+    public bool HasPath => pathPoints.Count >= 2;
+    public bool IsFollowingPath => isFollowingPath;
+
+    public bool ReachedDestination { get; private set; } = false;
+
     public void SetPath(List<LunarNode> path)
     {
         pathPoints.Clear();
         segmentIndex = 0;
+        ReachedDestination = false;
 
         if(path == null || path.Count < 2 || moonGeoreference == null)
         {
@@ -118,11 +124,59 @@ public void StartFollowingPath()
 
     segmentIndex = 0;
     isFollowingPath = true;
+    ReachedDestination = false;
 
     roverController.StopAutonomous();
 
     Debug.Log("A* navigation initialized!");
 }
+
+
+[ContextMenu("Return Along A* Path")]
+public void ReturnAlongPath()
+{
+    if (!Application.isPlaying || roverController == null || !HasPath)
+    {
+        Debug.LogWarning("Cannot return: rover or A* path is missing!");
+        return;
+    }
+
+    if (isFollowingPath || !ReachedDestination)
+    {
+        Debug.LogWarning("Rover must finish its journey before returning!");
+        return;
+    }
+
+    
+    Vector3 roverPosition = roverController.transform.position;
+    Vector3 destination = pathPoints[pathPoints.Count - 1];
+
+    roverPosition.y = 0f;
+    destination.y = 0f;
+
+    if (Vector3.Distance(roverPosition, destination) > 5f)
+    {
+        Debug.LogWarning("Rover is too far from the return route!");
+        return;
+    }
+
+    
+    pathPoints.Reverse();
+
+    
+    StartFollowingPath();
+
+    if (IsFollowingPath)
+    {
+        Debug.Log("Rover returning to base!");
+    }
+    else
+    {
+        pathPoints.Reverse();
+    }
+}
+
+
 
 
 private Vector3 GetClosestPointOnSegment(Vector3 roverPosition, Vector3 start, Vector3 end)
@@ -175,6 +229,7 @@ void FixedUpdate()
         if (segmentIndex >= pathPoints.Count - 1)
         {
             isFollowingPath = false;
+            ReachedDestination = true;
             roverController.StopAutonomous();
             Debug.Log("Rover reached A* destination!");
         }

@@ -22197,7 +22197,7 @@ Canvas:
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 10
-  m_TargetDisplay: 1
+  m_TargetDisplay: 0
 --- !u!224 &1272063303
 RectTransform:
   m_ObjectHideFlags: 0
@@ -28176,7 +28176,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1595846184}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
   m_Name: 
@@ -28237,7 +28237,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1595846184}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab68ce6587aab0146b8dabefbd806791, type: 3}
   m_Name: 
@@ -32973,7 +32973,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.05942949, y: 0.99496585, z: -0.02490599, w: 0.07675164}
   m_LocalPosition: {x: 0.004022933, y: 0.90774524, z: 0.0065312386}
-  m_LocalScale: {x: 1.0000268, y: 1, z: 1.0000268}
+  m_LocalScale: {x: 1.0000275, y: 1, z: 1.0000275}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 199494393}
@@ -32994,9 +32994,9 @@ MonoBehaviour:
   _detectTransformChanges: 1
   _localToGlobeFixedMatrix:
     c0:
-      x: -0.88987421819759
-      y: 0.44052188504337586
-      z: 0.11881868232805826
+      x: -0.8898748546682346
+      y: 0.4405222001207681
+      z: 0.1188187673115332
       w: 0
     c1:
       x: -0.09793750815709346
@@ -33004,9 +33004,9 @@ MonoBehaviour:
       z: -0.9927330159385531
       w: 0
     c2:
-      x: 0.4456289294498639
-      y: 0.8950443221749959
-      z: 0.01908018976924543
+      x: 0.44562924818000127
+      y: 0.895044962343488
+      z: 0.019080203416096213
       w: 0
     c3:
       x: -11313.626716083414
@@ -38725,6 +38725,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionController
   bridgeClient: {fileID: 1558779307}
+  waypointFollower: {fileID: 1757276304}
+  useLocalSimulation: 1
   completedTaskColor: {r: 0.25490198, g: 0.60784316, b: 1, a: 1}
   rover: {fileID: 1686150544}
   roverRigidbody: {fileID: 1686150546}
@@ -131995,7 +131997,7 @@ PrefabInstance:
       objectReference: {fileID: 2081684426}
     - target: {fileID: 4845761662803018533, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
       propertyPath: m_RaycastTarget
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5258419798448635330, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
       propertyPath: controller

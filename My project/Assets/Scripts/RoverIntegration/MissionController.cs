@@ -7,6 +7,8 @@ using UnityEngine.UI;
 public class MissionController : MonoBehaviour
 {
     public UnityBridgeClient bridgeClient;
+    public LunarWaypointFollower waypointFollower;
+    public bool useLocalSimulation = false;
     public Color completedTaskColor = new Color32(65, 155, 255, 255);
     private readonly List<string> assignedMissionTasks = new List<string>();
     private readonly List<string> assignedDestinations = new List<string>();
@@ -143,6 +145,30 @@ public class MissionController : MonoBehaviour
         completedTaskCount = 0;
         validatedMissionId = null;
         RefreshRouteProgress();
+
+        if (useLocalSimulation)
+{
+    if (waypointFollower == null || !waypointFollower.HasPath)
+    {
+        State = MissionState.Standby;
+        SetStatus("Generate an A* path first");
+        Debug.LogWarning("No A* path available!");
+        return;
+    }
+
+    waypointFollower.StartFollowingPath();
+
+    if (!waypointFollower.IsFollowingPath)
+    {
+        State = MissionState.Standby;
+        SetStatus("Could not start A* navigation");
+        return;
+    }
+
+    State = MissionState.Running;
+    SetStatus("In progress (local A* simulation)");
+    return;
+}
 
 
 
@@ -315,6 +341,16 @@ public class MissionController : MonoBehaviour
         if (playbackHeldByReset && State == MissionState.Running) { if (telemetryMotion != null) telemetryMotion.ReleaseResetHold(); playbackHeldByReset = false; }
         // Keep task selection independent of bridge status.
         UpdateAssignedTasks();
+
+        if (useLocalSimulation)
+{
+    if (State == MissionState.Running)
+    {
+        SetStatus("In progress (local A* simulation)");
+    }
+
+    return;
+}
 
         // Handle connection loss.
         if (bridgeClient == null ||
