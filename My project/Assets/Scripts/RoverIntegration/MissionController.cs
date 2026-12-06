@@ -8,6 +8,7 @@ public class MissionController : MonoBehaviour
 {
     public UnityBridgeClient bridgeClient;
     public LunarWaypointFollower waypointFollower;
+    public LunarTerrainSampler terrainSampler;
     public bool useLocalSimulation = false;
     private bool localReturnStarted = false;
     public Color completedTaskColor = new Color32(65, 155, 255, 255);
@@ -148,13 +149,44 @@ public class MissionController : MonoBehaviour
         validatedMissionId = null;
         RefreshRouteProgress();
 
-        if (useLocalSimulation)
+        
+if (useLocalSimulation)
 {
-    if (waypointFollower == null || !waypointFollower.HasPath)
+    if (terrainSampler == null || waypointFollower == null)
     {
         State = MissionState.Standby;
-        SetStatus("Generate an A* path first");
-        Debug.LogWarning("No A* path available!");
+        SetStatus("Terrain sampler or waypoint follower missing");
+        return;
+    }
+
+    if (waypointFollower.IsFollowingPath)
+    {
+        Debug.LogWarning("Rover is already navigating!");
+        return;
+    }
+
+    
+    waypointFollower.SetPath(null);
+
+    State = MissionState.Running;
+    SetStatus("Generating A* path to water station...");
+
+    try
+    {
+        await terrainSampler.GeneratePathToWaterAsync();
+    }
+    catch (System.Exception ex)
+    {
+        Debug.LogException(ex);
+        State = MissionState.Standby;
+        SetStatus("A* path generation failed");
+        return;
+    }
+
+    if (!waypointFollower.HasPath)
+    {
+        State = MissionState.Standby;
+        SetStatus("No valid A* path to water station");
         return;
     }
 
@@ -167,10 +199,10 @@ public class MissionController : MonoBehaviour
         return;
     }
 
-    State = MissionState.Running;
     SetStatus("In progress (local A* simulation)");
     return;
 }
+
 
 
 
@@ -290,6 +322,15 @@ public void PauseLocalMission()
 
     public void ResetLocalMission()
     {
+
+        
+        if (useLocalSimulation && waypointFollower != null)
+        {
+         waypointFollower.ResetNavigation();
+         localReturnStarted = false;
+        }
+
+
         if (telemetryMotion != null && telemetryMotion.movementMode == RoverTelemetryMotion.MovementMode.RecordedPlayback)
         {
             telemetryMotion.HoldAfterReset();

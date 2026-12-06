@@ -50,6 +50,38 @@ public bool ResumeNavigation()
 }
 
 
+
+public void ResetNavigation()
+{
+    
+    isFollowingPath = false;
+    navigationPaused = false;
+
+    
+    ReachedDestination = false;
+    segmentIndex = 0;
+
+    
+    pathPoints.Clear();
+
+    LunarPathVisualizer visualizer = GetComponent<LunarPathVisualizer>();
+
+    if(visualizer != null)
+        {
+            visualizer.DrawPath(null);
+        }
+
+    if (roverController != null)
+    {
+        roverController.StopAutonomous();
+        roverController.ResumeManualControl();
+    }
+
+    Debug.Log("A* navigation reset!");
+}
+
+
+
     public void SetPath(List<LunarNode> path)
     {
         pathPoints.Clear();
