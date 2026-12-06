@@ -24,6 +24,14 @@ public class CombinedDemoMissionPlanningUI : MonoBehaviour
 
     [Header("Terrain Route Planning")]
     public LunarMissionRoutePlanner terrainPlanner;
+    [Header("Local ROS Simulation")]
+    [SerializeField] private bool submitRouteToSimulation;
+    private UnityBridgeClient simulationBridge;
+    private string simulationMissionId;
+    private string routeSummary;
+    private int simulationGeneration;
+    private float acknowledgmentDeadline;
+
     private bool planning;
     private int taskRevision;
 
@@ -34,6 +42,12 @@ public class CombinedDemoMissionPlanningUI : MonoBehaviour
         if (terrainPlanner == null)
             terrainPlanner = GetComponent<LunarMissionRoutePlanner>() ?? gameObject.AddComponent<LunarMissionRoutePlanner>();
         terrainPlanner.ResolveSceneReferences();
+        if (submitRouteToSimulation)
+        {
+            simulationBridge = GetComponent<UnityBridgeClient>() ?? gameObject.AddComponent<UnityBridgeClient>();
+            simulationBridge.OnMissionAcknowledgment += OnSimulationAcknowledgment;
+            simulationBridge.OnTelemetryReceived += OnSimulationTelemetry;
+        }
 
         if (!ControlsAvailable) return;
         findWaterToggle.onValueChanged.AddListener(TaskSelectionChanged);
@@ -46,6 +60,12 @@ public class CombinedDemoMissionPlanningUI : MonoBehaviour
 
     void OnDisable()
     {
+        if (simulationBridge != null)
+        {
+            simulationBridge.OnMissionAcknowledgment -= OnSimulationAcknowledgment;
+            simulationBridge.OnTelemetryReceived -= OnSimulationTelemetry;
+        }
+        simulationMissionId = null;
         if (!ControlsAvailable) return;
         findWaterToggle.onValueChanged.RemoveListener(TaskSelectionChanged);
         collectWaterToggle.onValueChanged.RemoveListener(TaskSelectionChanged);
@@ -63,6 +83,7 @@ public class CombinedDemoMissionPlanningUI : MonoBehaviour
     void UpdateAssignedTasks()
     {
         taskRevision++;
+        simulationMissionId = null;
         if (planning && terrainPlanner != null) terrainPlanner.ClearRoute();
         if (progressText != null) progressText.text = "Selection changed. Assign to plan a route.";
         selectedTasks.Clear();
@@ -99,6 +120,105 @@ public class CombinedDemoMissionPlanningUI : MonoBehaviour
         // Disable assignment when no tasks are selected
         assignMissionButton.interactable =
             selectedTasks.Count > 0 && !planning;
+    }
+
+    private void SubmitSimulationRoute(LunarWeightedPathfinder.Route route)
+    {
+        if (simulationBridge == null || simulationBridge.serverUrl != "ws://127.0.0.1:8765" ||
+            !simulationBridge.TelemetryActive || simulationBridge.physicalExecutionEnabled ||
+            (simulationBridge.telemetrySource != "synthetic" && simulationBridge.telemetrySource != "ros2_unverified"))
+        {
+            ShowSimulationStatus("Waiting for a local simulation bridge. Assign again after connecting.");
+            return;
+        }
+
+        if (route.nodes.Count < 2 || route.nodes.Count > 1000)
+        {
+            ShowSimulationStatus("The bridge accepts routes with 2 to 1,000 waypoints.");
+            return;
+        }
+
+        // The simulator starts at its local origin with its axes aligned to Unity.
+        Vector3 origin = terrainPlanner.WorldPosition(route.nodes[0].position);
+        var waypoints = new MissionController.MissionWaypoint[route.nodes.Count];
+        for (int i = 0; i < waypoints.Length; i++)
+        {
+            Vector3 point = terrainPlanner.WorldPosition(route.nodes[i].position) - origin;
+            waypoints[i] = new MissionController.MissionWaypoint(point.x, point.z);
+        }
+
+        simulationMissionId = "fetch_water_" + System.Guid.NewGuid().ToString("N");
+        simulationGeneration = simulationBridge.connectionGeneration;
+        acknowledgmentDeadline = Time.realtimeSinceStartup + 10f;
+        var request = new MissionController.MissionRequest { mission_id = simulationMissionId, waypoints = waypoints };
+        ShowSimulationStatus("Waiting for the bridge to acknowledge the route.");
+        _ = simulationBridge.SendMessageToBridge(JsonUtility.ToJson(request));
+    }
+
+    private void Update()
+    {
+        if (simulationMissionId == null) return;
+        if (!simulationBridge.TelemetryActive || simulationBridge.connectionGeneration != simulationGeneration ||
+            simulationBridge.physicalExecutionEnabled)
+        {
+            simulationMissionId = null;
+            ShowSimulationStatus("Bridge connection interrupted. Assign again after connecting.");
+        }
+        else if (acknowledgmentDeadline > 0f && Time.realtimeSinceStartup >= acknowledgmentDeadline)
+        {
+            simulationMissionId = null;
+            ShowSimulationStatus("No acknowledgment received. Check the bridge before retrying.");
+        }
+    }
+
+    private void OnSimulationAcknowledgment(string json)
+    {
+        if (simulationMissionId == null || acknowledgmentDeadline <= 0f ||
+            simulationBridge.connectionGeneration != simulationGeneration) return;
+        var ack = JsonUtility.FromJson<MissionController.MissionAcknowledgment>(json);
+        if (ack == null || (ack.mission?.mission_id ?? ack.mission_id) != simulationMissionId) return;
+
+        acknowledgmentDeadline = 0f;
+        if (ack.physical_execution_enabled || !ack.accepted)
+        {
+            simulationMissionId = null;
+            ShowSimulationStatus(ack.physical_execution_enabled ? "Unexpected physical execution response." : "Route rejected. " + ack.error);
+            return;
+        }
+
+        if (simulationBridge.telemetrySource == "synthetic" && ack.mission?.execution_enabled == false)
+        {
+            simulationMissionId = null;
+            ShowSimulationStatus("Route validated by the synthetic bridge.");
+            return;
+        }
+
+        ShowSimulationStatus("Route accepted. Waiting for simulator progress.");
+    }
+
+    private void OnSimulationTelemetry(string _)
+    {
+        if (simulationMissionId == null || simulationBridge.connectionGeneration != simulationGeneration ||
+            simulationBridge.physicalExecutionEnabled || simulationBridge.missionId != simulationMissionId) return;
+
+        string status = simulationBridge.missionStatus;
+        if (string.IsNullOrEmpty(status)) return;
+        acknowledgmentDeadline = 0f;
+        ShowSimulationStatus(status);
+        switch (status.ToLowerInvariant())
+        {
+            case "completed":
+            case "failed":
+            case "fault":
+            case "cancelled":
+                simulationMissionId = null;
+                break;
+        }
+    }
+
+    private void ShowSimulationStatus(string status)
+    {
+        if (progressText != null) progressText.text = routeSummary + "\nSimulation bridge: " + status;
     }
 
     public async void AssignMission()
@@ -145,15 +265,16 @@ public class CombinedDemoMissionPlanningUI : MonoBehaviour
                 if (autoStart)
                 {
                     demo.ResumePlayback();
-                    if (pageSwitcher != null) pageSwitcher.ShowMonitoring();
+                    if (pageSwitcher != null && !submitRouteToSimulation) pageSwitcher.ShowMonitoring();
                     Debug.Log("ASSIGNED_MISSION_STARTED: " + string.Join(" → ", labels), this);
                 }
             }
-            if (progressText != null)
-                progressText.text = (autoStart ? "Mission started\n" : "Terrain route ready — not started\n") +
+            routeSummary = (autoStart ? "Mission started\n" : "Terrain route ready — not started\n") +
                     $"{route.distanceMeters:F0} m · weighted cost {route.cost:F1}\n" +
                     $"Energy {route.energyWh:F2} Wh · {route.nodes.Count} waypoints · grid {terrainPlanner.GridSpacingMeters:F1} m\n" +
                     $"Stops snap to terrain grid (up to {terrainPlanner.MaximumSnapMeters:F1} m).\nSlope limit 15° · obstacle colliders checked";
+            if (progressText != null) progressText.text = routeSummary;
+            if (submitRouteToSimulation) SubmitSimulationRoute(route);
         }
         catch (System.OperationCanceledException)
         {

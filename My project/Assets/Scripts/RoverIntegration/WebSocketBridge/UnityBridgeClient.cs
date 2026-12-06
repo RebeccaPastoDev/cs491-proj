@@ -138,6 +138,7 @@ public class UnityBridgeClient : MonoBehaviour
     {
         public string mission_id;
         public string status;
+        public string state;
         public string source;
     }
 
@@ -343,7 +344,7 @@ public class UnityBridgeClient : MonoBehaviour
                 var mission = StreamAvailable(hasStatuses, message.streams?.mission)
                     ? message.mission : null;
                 missionId = mission?.mission_id;
-                missionStatus = mission?.status;
+                missionStatus = string.IsNullOrEmpty(mission?.status) ? mission?.state : mission.status;
                 missionSource = mission?.source;
                 hasBattery = message.battery != null &&
                     StreamAvailable(hasStatuses, message.streams?.battery);

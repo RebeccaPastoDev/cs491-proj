@@ -56,6 +56,7 @@ public class MissionController : MonoBehaviour
     [Serializable]
     public class MissionAcknowledgment
     {
+        public string mission_id;
         public bool accepted;
         public bool physical_execution_enabled;
         public string error;
