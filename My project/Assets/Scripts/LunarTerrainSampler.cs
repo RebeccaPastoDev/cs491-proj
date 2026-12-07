@@ -13,9 +13,106 @@ public class LunarTerrainSampler : MonoBehaviour
 
     public Cesium3DTileset moonTiles;
     public Transform roverTransform;
+    public Transform waterCollectionPoint;
     public CesiumGeoreference moonGeoreference;
     public LayerMask navigationObstacleMask;
 
+private Vector3 NodeToWorldPosition(LunarNode node)
+{
+    double3 moonPosition =
+        moonGeoreference.ellipsoid.LongitudeLatitudeHeightToCenteredFixed(
+            node.position
+        );
+
+    double3 localPosition =
+        moonGeoreference.TransformEarthCenteredEarthFixedPositionToUnity(
+            moonPosition
+        );
+
+    return moonGeoreference.transform.TransformPoint(
+        new Vector3(
+            (float)localPosition.x,
+            (float)localPosition.y,
+            (float)localPosition.z
+        )
+    );
+}
+
+
+
+private LunarNode FindWaterApproachNode(LunarNode startNode)
+{
+    if (startNode == null || waterCollectionPoint == null)
+    {
+        Debug.LogError("Missing start node or water station!");
+        return null;
+    }
+
+    Queue<LunarNode> queue = new Queue<LunarNode>();
+    HashSet<LunarNode> visited = new HashSet<LunarNode>();
+
+    queue.Enqueue(startNode);
+    visited.Add(startNode);
+
+    LunarNode bestNode = null;
+    float bestDistance = float.MaxValue;
+
+    while (queue.Count > 0)
+    {
+        LunarNode node = queue.Dequeue();
+
+        Vector3 nodePosition = NodeToWorldPosition(node);
+        Vector3 offset = nodePosition - waterCollectionPoint.position;
+        offset.y = 0f;
+
+        float distance = offset.magnitude;
+
+        // Look for a safe approach point near the station.
+        if (distance >= 6f && distance <= 40f &&
+            distance < bestDistance)
+        {
+            bool blocked = Physics.CheckSphere(
+                nodePosition + Vector3.up,
+                3f,
+                navigationObstacleMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            if (!blocked)
+            {
+                bestNode = node;
+                bestDistance = distance;
+            }
+        }
+
+        // Explore only traversable connections.
+        foreach (LunarEdge edge in node.edges)
+        {
+            if (edge.traversable &&
+                edge.destination != null &&
+                visited.Add(edge.destination))
+            {
+                queue.Enqueue(edge.destination);
+            }
+        }
+    }
+
+    if (bestNode == null)
+    {
+        Debug.LogWarning(
+            "No reachable water station approach node found!"
+        );
+        return null;
+    }
+
+    Debug.Log(
+        "Water approach node: " + bestNode.row +
+        ", " + bestNode.col +
+        " | Distance to station: " + bestDistance + "m"
+    );
+
+    return bestNode;
+}
 
 
 
@@ -33,10 +130,21 @@ double convertLat2LongStep(double latitude, double latDegreesPerMove)
         return longDegreesPerMove;
     }
 
-   [ContextMenu("Sample Moon Terrain")] //allows triggering from inspector
-   async void SampleMoonTerrain() //runs once, async allows await function
+  [ContextMenu("Sample Moon Terrain")]
+private async void SampleMoonTerrain()
+{
+    try
     {
-        
+        await GeneratePathToWaterAsync();
+    }
+    catch (System.Exception ex)
+    {
+        Debug.LogException(ex);
+    }
+}
+
+public async Task GeneratePathToWaterAsync()
+{
 
 if (roverTransform == null || moonGeoreference == null)
 {
@@ -142,7 +250,26 @@ Debug.Log("Minimum Traversable Edge Cost: " + minTraversableEdgeCost);
 
 LunarPathfinder pathfinder = new LunarPathfinder();
 
-List<LunarNode> path = pathfinder.FindPath(nodes[5100], nodes[2060], minTraversableEdgeCost);
+
+LunarNode startNode = nodes[5100];
+
+LunarNode waterNode = FindWaterApproachNode(startNode);
+
+if (waterNode == null)
+{
+    Debug.LogError("Cannot find a safe route destination near the water station!");
+    return;
+}
+
+List<LunarNode> path = pathfinder.FindPath(
+    startNode, waterNode, minTraversableEdgeCost);
+
+if (path == null || path.Count < 2)
+{
+    Debug.LogError("A* could not find a route to the water station!");
+    return;
+}
+
 
 LunarPathVisualizer visualizer = GetComponent<LunarPathVisualizer>();
 
@@ -205,7 +332,7 @@ for (int i = 0; i < path.Count -1 ; i++)
 
 
 List<LunarNode> dijkstraPath = pathfinder.FindPath(
-    nodes[5100], nodes[2060], 0.0);
+    startNode, waterNode, 0.0);
 
 double dijkstraCost = 0.0;
 

@@ -15,12 +15,83 @@ public class LunarWaypointFollower : MonoBehaviour
     int segmentIndex;
     bool isFollowingPath;
 
+    public IReadOnlyList<Vector3> PathPoints => pathPoints;
+    public bool HasPath => pathPoints.Count >= 2;
+    public bool IsFollowingPath => isFollowingPath;
+
+    public bool ReachedDestination { get; private set; } = false;
+
+
+    private bool navigationPaused = false;
+
+    public bool PauseNavigation()
+    {
+        if (!isFollowingPath || roverController == null)
+            return false;
+
+        isFollowingPath = false;
+        navigationPaused = true;
+
+        roverController.StopAutonomous();
+
+        Debug.Log("A* navigation paused!");
+        return true;
+    }
+
+    public bool ResumeNavigation()
+    {
+        if (!navigationPaused || !HasPath ||
+            roverController == null || ReachedDestination)
+            return false;
+
+        navigationPaused = false;
+        isFollowingPath = true;
+
+        roverController.StopAutonomous();
+
+        Debug.Log("A* navigation resumed!");
+        return true;
+    }
+
+
+
+    public void ResetNavigation()
+    {
+
+        isFollowingPath = false;
+        navigationPaused = false;
+
+
+        ReachedDestination = false;
+        segmentIndex = 0;
+
+
+        pathPoints.Clear();
+
+        LunarPathVisualizer visualizer = GetComponent<LunarPathVisualizer>();
+
+        if(visualizer != null)
+            {
+                visualizer.DrawPath(null);
+            }
+
+        if (roverController != null)
+        {
+            roverController.StopAutonomous();
+            roverController.ResumeManualControl();
+        }
+
+        Debug.Log("A* navigation reset!");
+    }
+
     public void SetPath(List<LunarNode> path)
     {
         if (isFollowingPath && roverController != null) roverController.StopAutonomous();
         isFollowingPath = false;
         pathPoints.Clear();
         segmentIndex = 0;
+        navigationPaused = false;
+        ReachedDestination = false;
         if (path == null || path.Count < 2 || moonGeoreference == null) return;
 
         foreach (var node in path)
@@ -65,8 +136,19 @@ public class LunarWaypointFollower : MonoBehaviour
             return;
         }
         segmentIndex = 0;
+        navigationPaused = false;
+        ReachedDestination = false;
         roverController.StopAutonomous();
         isFollowingPath = true;
+    }
+
+    [ContextMenu("Return Along A* Path")]
+    public void ReturnAlongPath()
+    {
+        if (isFollowingPath || !ReachedDestination || !HasPath) return;
+        pathPoints.Reverse();
+        StartFollowingPath();
+        if (!isFollowingPath) pathPoints.Reverse();
     }
 
     void FixedUpdate()
@@ -82,6 +164,7 @@ public class LunarWaypointFollower : MonoBehaviour
         if (segmentIndex >= pathPoints.Count - 1)
         {
             isFollowingPath = false;
+            ReachedDestination = true;
             roverController.StopAutonomous();
             Debug.Log("Rover reached A* destination!", this);
             return;
@@ -114,8 +197,9 @@ public class LunarWaypointFollower : MonoBehaviour
 
     void OnDisable()
     {
-        if (isFollowingPath && roverController != null) roverController.ResumeManualControl();
+        if ((isFollowingPath || navigationPaused) && roverController != null) roverController.ResumeManualControl();
         isFollowingPath = false;
+        navigationPaused = false;
     }
 
     static Vector3 OnPlane(Vector3 point) => new Vector3(point.x, 0f, point.z);

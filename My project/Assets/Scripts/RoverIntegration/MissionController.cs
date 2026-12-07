@@ -7,6 +7,10 @@ using UnityEngine.UI;
 public class MissionController : MonoBehaviour
 {
     public UnityBridgeClient bridgeClient;
+    public LunarWaypointFollower waypointFollower;
+    public LunarTerrainSampler terrainSampler;
+    public bool useLocalSimulation = false;
+    private bool localReturnStarted = false;
     public Color completedTaskColor = new Color32(65, 155, 255, 255);
     private readonly List<string> assignedMissionTasks = new List<string>();
     private readonly List<string> assignedDestinations = new List<string>();
@@ -154,8 +158,64 @@ public class MissionController : MonoBehaviour
             }
         }
         completedTaskCount = 0;
+        localReturnStarted = false;
         validatedMissionId = null;
         RefreshRouteProgress();
+
+
+if (useLocalSimulation)
+{
+    if (terrainSampler == null || waypointFollower == null)
+    {
+        State = MissionState.Standby;
+        SetStatus("Terrain sampler or waypoint follower missing");
+        return;
+    }
+
+    if (waypointFollower.IsFollowingPath)
+    {
+        Debug.LogWarning("Rover is already navigating!");
+        return;
+    }
+
+
+    waypointFollower.SetPath(null);
+
+    State = MissionState.Running;
+    SetStatus("Generating A* path to water station...");
+
+    try
+    {
+        await terrainSampler.GeneratePathToWaterAsync();
+    }
+    catch (System.Exception ex)
+    {
+        Debug.LogException(ex);
+        State = MissionState.Standby;
+        SetStatus("A* path generation failed");
+        return;
+    }
+
+    if (!waypointFollower.HasPath)
+    {
+        State = MissionState.Standby;
+        SetStatus("No valid A* path to water station");
+        return;
+    }
+
+    waypointFollower.StartFollowingPath();
+
+    if (!waypointFollower.IsFollowingPath)
+    {
+        State = MissionState.Standby;
+        SetStatus("Could not start A* navigation");
+        return;
+    }
+
+    SetStatus("In progress (local A* simulation)");
+    return;
+}
+
 
 
 
@@ -217,20 +277,66 @@ public class MissionController : MonoBehaviour
         !bridgeClient.physicalExecutionEnabled && bridgeClient.telemetrySource == "recorded" &&
         bridgeClient.connectionGeneration == submittedGeneration;
 
-    public bool ResumeLocalMission()
+
+public bool ResumeLocalMission()
+{
+    if (State != MissionState.Paused)
+        return false;
+
+    if (useLocalSimulation)
     {
-        if (!Ready || State != MissionState.Paused) return false;
+        if (waypointFollower == null ||
+            !waypointFollower.ResumeNavigation())
+            return false;
+
         State = MissionState.Running;
+        SetStatus("In progress (local A* simulation)");
+
         return true;
     }
 
-    public void PauseLocalMission()
+    // Preserve the original telemetry mission behavior.
+    if (!Ready)
+        return false;
+
+    State = MissionState.Running;
+    return true;
+}
+
+
+
+public void PauseLocalMission()
+{
+    if (State != MissionState.Running)
+        return;
+
+    if (useLocalSimulation)
     {
-        if (State == MissionState.Running) State = MissionState.Paused;
+        if (waypointFollower == null ||
+            !waypointFollower.PauseNavigation())
+            return;
+
+        State = MissionState.Paused;
+        SetStatus("Paused (local A*)");
+        return;
     }
+
+    // Preserve the original telemetry mission behavior.
+    State = MissionState.Paused;
+}
+
 
     public void ResetLocalMission()
     {
+
+
+        if (useLocalSimulation && waypointFollower != null)
+        {
+         waypointFollower.ResetNavigation();
+         localReturnStarted = false;
+        }
+
+
         if (telemetryMotion != null && telemetryMotion.movementMode == RoverTelemetryMotion.MovementMode.RecordedPlayback)
         {
             telemetryMotion.HoldAfterReset();
@@ -273,6 +379,32 @@ public class MissionController : MonoBehaviour
         if (Application.isPlaying && completedTaskCount < assignedMissionTasks.Count)
             MarkTaskDone(assignedMissionTasks[completedTaskCount]);
     }
+
+
+
+private bool CompleteLocalTask(string taskName)
+{
+    if (!useLocalSimulation || State != MissionState.Running)
+        return false;
+
+    if (completedTaskCount >= assignedMissionTasks.Count)
+        return false;
+
+    // Only complete the next task in the mission.
+    if (assignedMissionTasks[completedTaskCount] != taskName)
+        return false;
+
+    completedTaskCount++;
+
+    // Automatically updates the progress percentage
+    // and highlights completed tasks.
+    RefreshRouteProgress();
+
+    Debug.Log("Local mission task completed: " + taskName);
+
+    return true;
+}
+
 
     public void MarkTaskDone(string taskName)
     {
@@ -321,6 +453,64 @@ public class MissionController : MonoBehaviour
         if (playbackHeldByReset && State == MissionState.Running) { if (telemetryMotion != null) telemetryMotion.ReleaseResetHold(); playbackHeldByReset = false; }
         // Keep task selection independent of bridge status.
         UpdateAssignedTasks();
+
+
+if (useLocalSimulation)
+{
+    if (State == MissionState.Running && waypointFollower != null)
+    {
+        if (waypointFollower.ReachedDestination)
+        {
+
+            if (!localReturnStarted)
+    {
+        CompleteLocalTask("Find Water");
+    }
+
+            if (!localReturnStarted &&
+                assignedMissionTasks.Contains("Return to Base"))
+            {
+                // Outbound journey finished. Start the return trip.
+                waypointFollower.ReturnAlongPath();
+
+                if (waypointFollower.IsFollowingPath)
+                {
+                    localReturnStarted = true;
+                    SetStatus("Returning to base (local A*)");
+                }
+                else
+                {
+                    State = MissionState.Paused;
+                    SetStatus("Return could not start");
+                }
+            }
+            else
+            {
+                 // Mark Return to Base complete when the rover arrives home.
+    if (localReturnStarted)
+    {
+        CompleteLocalTask("Return to Base");
+    }
+
+    State = MissionState.Completed;
+
+    SetStatus(localReturnStarted
+        ? "Returned to base (local A*)"
+        : "Arrived at destination (local A*)");
+            }
+        }
+
+        else if (waypointFollower.IsFollowingPath)
+        {
+            SetStatus(localReturnStarted
+                ? "Returning to base (local A*)"
+                : "In progress (local A* simulation)");
+        }
+    }
+
+    return;
+}
+
 
         // Handle connection loss.
         if (bridgeClient == null ||

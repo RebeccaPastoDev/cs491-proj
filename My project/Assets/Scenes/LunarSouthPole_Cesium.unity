@@ -22197,7 +22197,7 @@ Canvas:
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 10
-  m_TargetDisplay: 1
+  m_TargetDisplay: 0
 --- !u!224 &1272063303
 RectTransform:
   m_ObjectHideFlags: 0
@@ -28176,7 +28176,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1595846184}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
   m_Name: 
@@ -28237,7 +28237,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1595846184}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab68ce6587aab0146b8dabefbd806791, type: 3}
   m_Name: 
@@ -30591,7 +30591,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8016c76a7e224494e89ebaea361d6d6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoverTelemetryMotion
-  movementMode: 1
+  movementMode: 0
   bridgeClient: {fileID: 1558779307}
   manualController: {fileID: 1686150548}
   metersPerUnityUnit: 0.03048
@@ -32347,6 +32347,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LunarTerrainSampler
   moonTiles: {fileID: 535865052}
   roverTransform: {fileID: 1686150544}
+  waterCollectionPoint: {fileID: 1576813924}
   moonGeoreference: {fileID: 199494392}
   navigationObstacleMask:
     serializedVersion: 2
@@ -38725,6 +38726,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MissionController
   bridgeClient: {fileID: 1558779307}
+  waypointFollower: {fileID: 1757276304}
+  terrainSampler: {fileID: 1757276307}
+  useLocalSimulation: 1
   completedTaskColor: {r: 0.25490198, g: 0.60784316, b: 1, a: 1}
   rover: {fileID: 1686150544}
   roverRigidbody: {fileID: 1686150546}
@@ -131995,7 +131999,7 @@ PrefabInstance:
       objectReference: {fileID: 2081684426}
     - target: {fileID: 4845761662803018533, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
       propertyPath: m_RaycastTarget
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5258419798448635330, guid: 6a9335e081778764d9321639467c3e5e, type: 3}
       propertyPath: controller
