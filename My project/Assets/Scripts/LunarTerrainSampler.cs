@@ -5,7 +5,8 @@ using System.Threading.Tasks;
 using UnityEngine.UIElements;
 using Unity.VisualScripting;
 using System.Collections.Generic;
-using System.Data; //TerrainSamplingFunctions
+using System.Data;
+using System.Threading.Tasks; //TerrainSamplingFunctions
 
 
 public class LunarTerrainSampler : MonoBehaviour
@@ -16,6 +17,8 @@ public class LunarTerrainSampler : MonoBehaviour
     public Transform waterCollectionPoint;
     public CesiumGeoreference moonGeoreference;
     public LayerMask navigationObstacleMask;
+    public Transform chargingStationPoint;
+    public Transform homeBasePoint;
 
 private Vector3 NodeToWorldPosition(LunarNode node)
 {
@@ -40,13 +43,15 @@ private Vector3 NodeToWorldPosition(LunarNode node)
 
 
 
-private LunarNode FindWaterApproachNode(LunarNode startNode)
+private LunarNode FindSafeApproachNode(
+    LunarNode startNode,
+    Transform targetStation)
 {
-    if (startNode == null || waterCollectionPoint == null)
-    {
-        Debug.LogError("Missing start node or water station!");
-        return null;
-    }
+    if (startNode == null || targetStation == null)
+{
+    Debug.LogError("Missing start node or target station!");
+    return null;
+}
 
     Queue<LunarNode> queue = new Queue<LunarNode>();
     HashSet<LunarNode> visited = new HashSet<LunarNode>();
@@ -62,12 +67,12 @@ private LunarNode FindWaterApproachNode(LunarNode startNode)
         LunarNode node = queue.Dequeue();
 
         Vector3 nodePosition = NodeToWorldPosition(node);
-        Vector3 offset = nodePosition - waterCollectionPoint.position;
+        Vector3 offset = nodePosition - targetStation.position;
         offset.y = 0f;
 
         float distance = offset.magnitude;
 
-        // Look for a safe approach point near the station.
+        
         if (distance >= 6f && distance <= 40f &&
             distance < bestDistance)
         {
@@ -85,7 +90,7 @@ private LunarNode FindWaterApproachNode(LunarNode startNode)
             }
         }
 
-        // Explore only traversable connections.
+        
         foreach (LunarEdge edge in node.edges)
         {
             if (edge.traversable &&
@@ -97,20 +102,24 @@ private LunarNode FindWaterApproachNode(LunarNode startNode)
         }
     }
 
-    if (bestNode == null)
-    {
-        Debug.LogWarning(
-            "No reachable water station approach node found!"
-        );
-        return null;
-    }
-
-    Debug.Log(
-        "Water approach node: " + bestNode.row +
-        ", " + bestNode.col +
-        " | Distance to station: " + bestDistance + "m"
+    
+if (bestNode == null)
+{
+    Debug.LogWarning(
+        "No safe approach node found for: " + targetStation.name +
+        " | Station position: " + targetStation.position
     );
 
+    return null;
+}
+
+
+    Debug.Log(
+    "Target: " + targetStation.name +
+    " | Approach node: " + bestNode.row +
+    ", " + bestNode.col +
+    " | Distance to station: " + bestDistance + "m"
+);
     return bestNode;
 }
 
@@ -143,7 +152,17 @@ private async void SampleMoonTerrain()
     }
 }
 
-public async Task GeneratePathToWaterAsync()
+public Task GeneratePathToWaterAsync()
+{
+    return GeneratePathToTargetAsync(waterCollectionPoint);
+}
+
+public Task GeneratePathToChargingAsync()
+{
+    return GeneratePathToTargetAsync(chargingStationPoint);
+}
+
+public async Task GeneratePathToTargetAsync(Transform targetStation)
 {
 
 if (roverTransform == null || moonGeoreference == null)
@@ -253,20 +272,23 @@ LunarPathfinder pathfinder = new LunarPathfinder();
 
 LunarNode startNode = nodes[5100];
 
-LunarNode waterNode = FindWaterApproachNode(startNode);
+LunarNode targetNode = FindSafeApproachNode(
+    startNode,
+    targetStation
+);
 
-if (waterNode == null)
+if (targetNode == null)
 {
-    Debug.LogError("Cannot find a safe route destination near the water station!");
+    Debug.LogError("Cannot find a safe route destination near the" + targetStation.name);
     return;
 }
 
 List<LunarNode> path = pathfinder.FindPath(
-    startNode, waterNode, minTraversableEdgeCost);
+    startNode, targetNode, minTraversableEdgeCost);
 
 if (path == null || path.Count < 2)
 {
-    Debug.LogError("A* could not find a route to the water station!");
+    Debug.LogError("A* could not find a route to the " + targetStation.name);
     return;
 }
 
@@ -332,7 +354,7 @@ for (int i = 0; i < path.Count -1 ; i++)
 
 
 List<LunarNode> dijkstraPath = pathfinder.FindPath(
-    startNode, waterNode, 0.0);
+    startNode, targetNode, 0.0);
 
 double dijkstraCost = 0.0;
 

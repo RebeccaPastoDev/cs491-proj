@@ -11,6 +11,10 @@ public class MissionController : MonoBehaviour
     public LunarTerrainSampler terrainSampler;
     public bool useLocalSimulation = false;
     private bool localReturnStarted = false;
+    private Transform activeMissionTarget;
+    private Vector3 activeMissionStartPosition;
+    private bool isReplanning = false;
+    private Transform returnReplanTarget;
     public Color completedTaskColor = new Color32(65, 155, 255, 255);
     private readonly List<string> assignedMissionTasks = new List<string>();
     private readonly List<string> assignedDestinations = new List<string>();
@@ -20,8 +24,6 @@ public class MissionController : MonoBehaviour
     public string Route { get; private set; }
     public string Status { get; private set; }
     public float Fraction { get; private set; }
-    public bool CanAssign => selectedTasks.Count > 0 && !awaitingAcknowledgment && State != MissionState.Running && State != MissionState.Paused;
-    public void SelectTask(int index, bool value) { Selection[index] = value; UpdateAssignedTasks(); }
     private bool awaitingAcknowledgment;
     private float acknowledgmentDeadline;
     private string pendingMissionId;
@@ -29,6 +31,142 @@ public class MissionController : MonoBehaviour
     private int submittedGeneration;
     private bool submitted;
     private string localStatus;
+
+private Transform GetReturnReplanTarget()
+{
+    if (returnReplanTarget == null)
+    {
+        GameObject marker = new GameObject("MissionStartReplanTarget");
+
+        marker.transform.SetParent(transform, true);
+
+        returnReplanTarget = marker.transform;
+    }
+
+    returnReplanTarget.position = activeMissionStartPosition;
+
+    return returnReplanTarget;
+}
+
+
+private async System.Threading.Tasks.Task ReplanLocalNavigationAsync()
+{
+    if (isReplanning || terrainSampler == null ||
+        waypointFollower == null ||
+        State != MissionState.Paused)
+        return;
+
+    // Determine whether we're traveling outward or returning.
+    Transform destination = localReturnStarted
+        ? GetReturnReplanTarget()
+        : activeMissionTarget;
+
+    if (destination == null)
+    {
+        SetStatus("Replanning destination is missing");
+        return;
+    }
+
+    isReplanning = true;
+    SetStatus("Regenerating A* path...");
+
+    try
+    {
+        
+        waypointFollower.SetPath(null);
+
+        
+        await terrainSampler.GeneratePathToTargetAsync(destination);
+
+        
+        if (State != MissionState.Paused)
+            return;
+
+        if (!waypointFollower.HasPath)
+        {
+            SetStatus("No valid regenerated A* path");
+            return;
+        }
+
+        waypointFollower.StartFollowingPath();
+
+        if (!waypointFollower.IsFollowingPath)
+        {
+            SetStatus("Could not restart navigation");
+            return;
+        }
+
+        State = MissionState.Running;
+
+        SetStatus(localReturnStarted
+            ? "Returning to mission start (local A*)"
+            : "In progress (local A* simulation)");
+    }
+    catch (System.Exception ex)
+    {
+        Debug.LogException(ex);
+
+        if (State == MissionState.Paused)
+            SetStatus("A* path regeneration failed");
+    }
+    finally
+    {
+        isReplanning = false;
+    }
+}
+
+
+
+public bool CanAssign =>
+    (useLocalSimulation
+        ? (Selection[0] || Selection[1] || Selection[2])
+        : selectedTasks.Count > 0) &&
+    !awaitingAcknowledgment &&
+    State != MissionState.Running &&
+    State != MissionState.Paused;
+
+
+
+    public void SelectTask(int index, bool value)
+{
+    if (index < 0 || index >= Selection.Length)
+        return;
+
+    if (useLocalSimulation && index < 3 && value)
+    {
+        // Only one destination can be selected.
+        for (int i = 0; i < 3; i++)
+        {
+            Selection[i] = (i == index);
+        }
+
+        selectedDestination = (MissionDestination)index;
+
+        if (index == 2)
+{
+    Selection[3] = false;
+}
+    }
+    else
+{
+    if (useLocalSimulation && index == 3 && value && Selection[2])
+        return;
+
+    Selection[index] = value;
+}
+
+    UpdateAssignedTasks();
+}
+
+public enum MissionDestination
+{
+    WaterStation,
+    ChargingStation,
+    HomeBase
+}
+
+public MissionDestination selectedDestination = MissionDestination.WaterStation;
+
 
     private readonly List<string> selectedTasks =
         new List<string>();
@@ -116,7 +254,23 @@ public class MissionController : MonoBehaviour
     void UpdateAssignedTasks()
     {
         selectedTasks.Clear();
-        string[] names = { "Find Water", "Collect Water", "Deposit Water at Tank", "Return to Base" };
+        
+string[] names = useLocalSimulation
+    ? new[]
+    {
+        "Navigate to Water Station",
+        "Navigate to Charging Station",
+        "Navigate to Home Base",
+        "Return to Base"
+    }
+    : new[]
+    {
+        "Find Water",
+        "Collect Water",
+        "Deposit Water at Tank",
+        "Return to Base"
+    };
+
         for (int i = 0; i < 4; i++) if (Selection[i]) selectedTasks.Add(names[i]);
         TaskList = selectedTasks.Count == 0 ? "No tasks selected" : "";
         for (int i = 0; i < selectedTasks.Count; i++) TaskList += $"{i + 1:00} {selectedTasks[i]}\n";
@@ -126,9 +280,8 @@ public class MissionController : MonoBehaviour
         // Refresh the selected tasks before submission.
         UpdateAssignedTasks();
 
-        if (selectedTasks.Count == 0 ||
-            awaitingAcknowledgment || State == MissionState.Running || State == MissionState.Paused)
-            return;
+        if (!CanAssign)
+    return;
 
         State = MissionState.Standby;
         assignedMissionTasks.Clear();
@@ -137,12 +290,41 @@ public class MissionController : MonoBehaviour
         foreach (string task in assignedMissionTasks)
         {
             switch (task)
-            {
-                case "Find Water": assignedDestinations.Add("Water Search Area"); break;
-                case "Collect Water": assignedDestinations.Add("Water Collection Site"); break;
-                case "Deposit Water at Tank": assignedDestinations.Add("Water Tank"); break;
-                case "Return to Base": assignedDestinations.Add("Base Camp"); break;
-            }
+    {
+        // Local A* navigation destinations
+        case "Navigate to Water Station":
+            assignedDestinations.Add("Water Station");
+            break;
+
+        case "Navigate to Charging Station":
+            assignedDestinations.Add("Charging Station");
+            break;
+
+        case "Navigate to Home Base":
+            assignedDestinations.Add("Home Base");
+            break;
+
+        // Original UnityBridge mission tasks
+        case "Find Water":
+            assignedDestinations.Add("Water Search Area");
+            break;
+
+        case "Collect Water":
+            assignedDestinations.Add("Water Collection Site");
+            break;
+
+        case "Deposit Water at Tank":
+            assignedDestinations.Add("Water Tank");
+            break;
+
+        
+        case "Return to Base":
+            assignedDestinations.Add(
+            useLocalSimulation ? "Mission Start" : "Base Camp"
+    );
+    break;
+
+    }
         }
         completedTaskCount = 0;
         localReturnStarted = false;
@@ -169,11 +351,51 @@ if (useLocalSimulation)
     waypointFollower.SetPath(null);
 
     State = MissionState.Running;
-    SetStatus("Generating A* path to water station...");
+    SetStatus("Generating A* path to selected destination...");
 
     try
     {
-        await terrainSampler.GeneratePathToWaterAsync();
+        
+
+Transform targetStation = null;
+
+switch (selectedDestination)
+{
+    case MissionDestination.WaterStation:
+        targetStation = terrainSampler.waterCollectionPoint;
+        break;
+
+    case MissionDestination.ChargingStation:
+        targetStation = terrainSampler.chargingStationPoint;
+        break;
+
+    case MissionDestination.HomeBase:
+        targetStation = terrainSampler.homeBasePoint;
+        break;
+}
+
+
+if (targetStation == null)
+{
+    State = MissionState.Standby;
+    SetStatus("Selected destination is not assigned");
+    return;
+}
+
+
+if (terrainSampler.roverTransform == null)
+{
+    State = MissionState.Standby;
+    SetStatus("Rover Transform is missing");
+    return;
+}
+
+activeMissionTarget = targetStation;
+activeMissionStartPosition = terrainSampler.roverTransform.position;
+
+await terrainSampler.GeneratePathToTargetAsync(targetStation);
+
+
     }
     catch (System.Exception ex)
     {
@@ -186,7 +408,7 @@ if (useLocalSimulation)
     if (!waypointFollower.HasPath)
     {
         State = MissionState.Standby;
-        SetStatus("No valid A* path to water station");
+        SetStatus("No valid A* path to selected station");
         return;
     }
 
@@ -272,6 +494,7 @@ if (useLocalSimulation)
         bridgeClient.connectionGeneration == submittedGeneration;
 
     
+
 public bool ResumeLocalMission()
 {
     if (State != MissionState.Paused)
@@ -279,23 +502,37 @@ public bool ResumeLocalMission()
 
     if (useLocalSimulation)
     {
-        if (waypointFollower == null ||
-            !waypointFollower.ResumeNavigation())
+        if (waypointFollower == null || isReplanning)
             return false;
 
-        State = MissionState.Running;
-        SetStatus("In progress (local A* simulation)");
+        
+        if (waypointFollower.ResumeNavigation())
+        {
+            State = MissionState.Running;
+            SetStatus("In progress (local A* simulation)");
+            return true;
+        }
+
+        
+        if (terrainSampler == null)
+        {
+            SetStatus("Terrain sampler is missing");
+            return false;
+        }
+
+        _ = ReplanLocalNavigationAsync();
 
         return true;
     }
 
-    // Preserve the original telemetry mission behavior.
+    
     if (!Ready)
         return false;
 
     State = MissionState.Running;
     return true;
 }
+
 
 
     
@@ -353,6 +590,7 @@ public void PauseLocalMission()
         }
         else Debug.LogWarning("[RoverStatusUI] Spawn not ready; position reset skipped.");
         State = MissionState.Standby;
+        activeMissionTarget = null;
         awaitingAcknowledgment = false;
         validatedMissionId = null;
         pendingMissionId = null;
@@ -429,7 +667,11 @@ private bool CompleteLocalTask(string taskName)
 
     private void RefreshRouteProgress()
     {
-        string route = assignedDestinations.Count == 0 ? "No route assigned" : "Base Camp";
+        
+        string route = assignedDestinations.Count == 0
+            ? "No route assigned"
+            : (useLocalSimulation ? "Mission Start" : "Base Camp");
+
         string color = ColorUtility.ToHtmlStringRGB(completedTaskColor);
         for (int i = 0; i < assignedDestinations.Count; i++)
         {
@@ -458,7 +700,7 @@ if (useLocalSimulation)
 
             if (!localReturnStarted)
     {
-        CompleteLocalTask("Find Water");
+        CompleteLocalTask(assignedMissionTasks[0]);
     }
 
             if (!localReturnStarted &&

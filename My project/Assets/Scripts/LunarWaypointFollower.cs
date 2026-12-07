@@ -28,11 +28,13 @@ public bool PauseNavigation()
     isFollowingPath = false;
     navigationPaused = true;
 
-    roverController.StopAutonomous();
+    roverController.ResumeManualControl();
 
     Debug.Log("A* navigation paused!");
     return true;
 }
+
+
 
 public bool ResumeNavigation()
 {
@@ -40,14 +42,59 @@ public bool ResumeNavigation()
         roverController == null || ReachedDestination)
         return false;
 
+    Vector3 roverPosition = roverController.transform.position;
+
+    float closestDistance = float.MaxValue;
+    int closestSegmentIndex = -1;
+
+    // Find the closest remaining path segment.
+    for (int i = segmentIndex; i < pathPoints.Count - 1; i++)
+    {
+        Vector3 closestPoint = GetClosestPointOnSegment(
+            roverPosition,
+            pathPoints[i],
+            pathPoints[i + 1]
+        );
+
+        Vector3 offset = roverPosition - closestPoint;
+        offset.y = 0f;
+
+        float distance = offset.magnitude;
+
+        if (distance < closestDistance)
+        {
+            closestDistance = distance;
+            closestSegmentIndex = i;
+        }
+    }
+
+    // Too far away: MissionController will regenerate A*.
+    if (closestSegmentIndex < 0 || closestDistance > 5f)
+    {
+        Debug.Log(
+            "Rover is " + closestDistance +
+            "m from A* path. Replanning required."
+        );
+
+        return false;
+    }
+
+    // Rejoin the closest remaining segment.
+    segmentIndex = closestSegmentIndex;
+
     navigationPaused = false;
     isFollowingPath = true;
 
     roverController.StopAutonomous();
 
-    Debug.Log("A* navigation resumed!");
+    Debug.Log(
+        "A* navigation resumed at segment " + segmentIndex
+    );
+
     return true;
 }
+
+
 
 
 
@@ -190,7 +237,9 @@ public void StartFollowingPath()
 
     segmentIndex = 0;
     isFollowingPath = true;
+    navigationPaused = false;
     ReachedDestination = false;
+    
 
     roverController.StopAutonomous();
 
@@ -348,11 +397,42 @@ void FixedUpdate()
         desiredDirection, roverRight.normalized);
 
     
-    roverController.SetAutonomousInput(
-        forward * 0.2f,
-        sideways * 0.2f,
-        0f
-    );
+    
+float headingError = Vector3.SignedAngle(
+    roverForward.normalized,
+    desiredDirection,
+    Vector3.up
+);
+
+
+float turnInput = Mathf.Clamp(
+    headingError / 40f,
+    -0.6f,
+    0.6f
+);
+
+
+float forwardInput = Mathf.Max(0f, forward) * 0.2f;
+float sidewaysInput = sideways * 0.05f;
+
+float alignment = Mathf.InverseLerp(
+    70f,
+    10f,
+    Mathf.Abs(headingError)
+);
+
+alignment = Mathf.SmoothStep(0f, 1f, alignment);
+
+forwardInput *= alignment;
+sidewaysInput *= alignment;
+
+
+roverController.SetAutonomousInput(
+    forwardInput,
+    sidewaysInput,
+    turnInput
+);
+
 }
 
 
