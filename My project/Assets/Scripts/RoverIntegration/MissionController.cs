@@ -9,8 +9,10 @@ public class MissionController : MonoBehaviour
     public UnityBridgeClient bridgeClient;
     public LunarWaypointFollower waypointFollower;
     public LunarTerrainSampler terrainSampler;
+    public Transform homeBaseParkingPoint;
     public bool useLocalSimulation = false;
     private bool localReturnStarted = false;
+    private bool localHomeParkingStarted = false;
     private Transform activeMissionTarget;
     private Vector3 activeMissionStartPosition;
     private bool isReplanning = false;
@@ -340,6 +342,7 @@ string[] names = useLocalSimulation
         }
         completedTaskCount = 0;
         localReturnStarted = false;
+        localHomeParkingStarted = false;
         validatedMissionId = null;
         RefreshRouteProgress();
 
@@ -525,9 +528,15 @@ public bool ResumeLocalMission()
             return false;
         }
 
-        _ = ReplanLocalNavigationAsync();
+       if (localHomeParkingStarted)
+{
+    SetStatus("Too far from parking path. Move closer before resuming.");
+    return false;
+}
 
-        return true;
+_ = ReplanLocalNavigationAsync();
+
+return true;
     }
 
     
@@ -570,6 +579,7 @@ public void PauseLocalMission()
         {
          waypointFollower.ResetNavigation();
          localReturnStarted = false;
+         localHomeParkingStarted= false;
         }
 
 
@@ -703,6 +713,9 @@ if (useLocalSimulation)
         if (waypointFollower.ReachedDestination)
         {   
 
+            
+
+
             if (!localReturnStarted)
     {
         CompleteLocalTask(assignedMissionTasks[0]);
@@ -742,11 +755,13 @@ if (useLocalSimulation)
         }
 
         else if (waypointFollower.IsFollowingPath)
-        {
-            SetStatus(localReturnStarted
-                ? "Returning to base (local A*)"
-                : "In progress (local A* simulation)");
-        }
+{
+    SetStatus(localHomeParkingStarted
+        ? "Parking inside Home Base"
+        : localReturnStarted
+            ? "Returning to base (local A*)"
+            : "In progress (local A* simulation)");
+}
     }
 
     return;

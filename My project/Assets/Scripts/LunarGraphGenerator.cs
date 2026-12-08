@@ -178,7 +178,7 @@ private bool IsEdgeObstacleFree(
     );
 
     
-    float clearanceRadius = 3.0f;
+    float clearanceRadius = 4.0f;
     Vector3 heightOffset = Vector3.up * 1.0f;
 
     bool obstacleDetected = Physics.CheckCapsule(

@@ -11,6 +11,7 @@ public class LunarWaypointFollower : MonoBehaviour
     public IReadOnlyList<Vector3> PathPoints => pathPoints;
     private int segmentIndex = 0;
     private bool isFollowingPath = false;
+    private bool parkingAlignmentPending = false;
 
     public bool HasPath => pathPoints.Count >= 2;
     public bool IsFollowingPath => isFollowingPath;
@@ -103,6 +104,7 @@ public void ResetNavigation()
     
     isFollowingPath = false;
     navigationPaused = false;
+    parkingAlignmentPending = false;
 
     
     ReachedDestination = false;
@@ -134,6 +136,7 @@ public void ResetNavigation()
         pathPoints.Clear();
         segmentIndex = 0;
         ReachedDestination = false;
+        parkingAlignmentPending = false;
 
         if(path == null || path.Count < 2 || moonGeoreference == null)
         {
@@ -181,6 +184,39 @@ else
 
 
     }
+
+public void SetParkingPath(Transform entrancePoint, Transform parkingPoint)
+{
+    if (roverController == null ||
+        entrancePoint == null ||
+        parkingPoint == null)
+    {
+        Debug.LogWarning("Parking navigation references are missing!");
+        return;
+    }
+
+    isFollowingPath = false;
+    navigationPaused = false;
+    ReachedDestination = false;
+    segmentIndex = 0;
+    parkingAlignmentPending = true;
+
+    pathPoints.Clear();
+
+    
+    pathPoints.Add(roverController.transform.position);
+
+    
+    pathPoints.Add(entrancePoint.position);
+
+    
+    pathPoints.Add(parkingPoint.position);
+
+    Debug.Log("Home Base parking path initialized!");
+}
+
+
+
 
 
 [ContextMenu("Place Rover At Path Start")]
@@ -335,8 +371,46 @@ void FixedUpdate()
     start.y = 0f;
     end.y = 0f;
 
+    // Align the rover before entering the Home Base.
+if (parkingAlignmentPending && segmentIndex == 1)
+{
+    Vector3 entranceDirection = end - start;
+
+    Vector3 alignmentForward = roverController.transform.forward;
+alignmentForward.y = 0f;
+
+    if (entranceDirection.sqrMagnitude > 0.001f &&
+        alignmentForward.sqrMagnitude > 0.001f)
+    {
+        float angle = Vector3.SignedAngle(
+           alignmentForward.normalized,
+            entranceDirection.normalized,
+            Vector3.up
+        );
+
+        // Rotate in place until facing into the hangar.
+        if (Mathf.Abs(angle) > 6f)
+        {
+            float turn = Mathf.Clamp(
+                angle / 40f,
+                -0.45f,
+                0.45f
+            );
+
+            roverController.SetAutonomousInput(0f, 0f, turn);
+            return;
+        }
+    }
+
     
-    if (Vector3.Distance(roverPosition, end) < 0.35f)
+    parkingAlignmentPending = false;
+    roverController.StopAutonomous();
+    Debug.Log("Home Base entrance alignment complete!");
+    return;
+}
+
+    
+    if (Vector3.Distance(roverPosition, end) < 1.0f)
     {
         segmentIndex++;
 

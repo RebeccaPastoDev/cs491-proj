@@ -1799,6 +1799,37 @@ Transform:
   - {fileID: 347236243}
   m_Father: {fileID: 989547332}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &96257073
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 96257074}
+  m_Layer: 0
+  m_Name: HomeBaseParkingPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &96257074
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96257073}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 446.93, y: -39.49, z: -2042.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1908852448}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &98622236
 GameObject:
   m_ObjectHideFlags: 0
@@ -4298,6 +4329,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 269239234}
   m_CullTransparentMesh: 1
+--- !u!1 &271539722
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 271539723}
+  m_Layer: 0
+  m_Name: HomeBaseNavPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &271539723
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271539722}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 446.93, y: -39.49, z: -2025.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1908852448}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &274953805 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -2984254379172062463, guid: d790ac170686949d382ba7f56b1ccdc1, type: 3}
@@ -11005,7 +11067,7 @@ GameObject:
   - component: {fileID: 631118814}
   - component: {fileID: 631118813}
   - component: {fileID: 631118812}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BackWall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -15082,7 +15144,7 @@ GameObject:
   - component: {fileID: 820581101}
   - component: {fileID: 820581100}
   - component: {fileID: 820581099}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Wallleft
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -18416,7 +18478,7 @@ GameObject:
   - component: {fileID: 994546132}
   - component: {fileID: 994546131}
   - component: {fileID: 994546130}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: BaseFloor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -31927,7 +31989,7 @@ Transform:
   m_GameObject: {fileID: 1686150543}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0004245352, y: -0.0008608859, z: 0.0018679487, w: 0.9999978}
-  m_LocalPosition: {x: 503.44, y: -24.6, z: -2038.16}
+  m_LocalPosition: {x: 503.4, y: -24.6, z: -1997.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -34025,7 +34087,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 24
   chargingStationPoint: {fileID: 496325958}
-  homeBasePoint: {fileID: 0}
+  homeBasePoint: {fileID: 271539723}
 --- !u!4 &1757276308
 Transform:
   m_ObjectHideFlags: 0
@@ -34648,7 +34710,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0.05942949, y: 0.99496585, z: -0.02490599, w: 0.07675164}
   m_LocalPosition: {x: 0.004022933, y: 0.90774524, z: 0.0065312386}
-  m_LocalScale: {x: 1.0000267, y: 1, z: 1.0000267}
+  m_LocalScale: {x: 1.0000285, y: 1, z: 1.0000285}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 199494393}
@@ -34669,9 +34731,9 @@ MonoBehaviour:
   _detectTransformChanges: 1
   _localToGlobeFixedMatrix:
     c0:
-      x: -0.8898741121191494
-      y: 0.44052183253047716
-      z: 0.11881866816414577
+      x: -0.8898757032957606
+      y: 0.4405226202239577
+      z: 0.1188188806228331
       w: 0
     c1:
       x: -0.09793750815709346
@@ -34679,9 +34741,9 @@ MonoBehaviour:
       z: -0.9927330159385531
       w: 0
     c2:
-      x: 0.4456288763281743
-      y: 0.8950442154802472
-      z: 0.01908018749477029
+      x: 0.445629673153518
+      y: 0.8950458159014777
+      z: 0.019080221611897263
       w: 0
     c3:
       x: -11313.626716083414
@@ -36605,7 +36667,7 @@ Transform:
   m_GameObject: {fileID: 1908852447}
   serializedVersion: 2
   m_LocalRotation: {x: 0.023815181, y: 0.00009132164, z: 0.016142152, w: 0.99958605}
-  m_LocalPosition: {x: -685.1, y: -222.3, z: 3188.7}
+  m_LocalPosition: {x: -685.1, y: -223, z: 3188.7}
   m_LocalScale: {x: 2.5654352, y: 2.5654352, z: 2.5654352}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -36624,6 +36686,8 @@ Transform:
   - {fileID: 663783708}
   - {fileID: 563340016}
   - {fileID: 1937192204}
+  - {fileID: 271539723}
+  - {fileID: 96257074}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 2.729, y: 0.055, z: 1.852}
 --- !u!1 &1916500637 stripped
@@ -40591,6 +40655,7 @@ MonoBehaviour:
   bridgeClient: {fileID: 1558779307}
   waypointFollower: {fileID: 1757276304}
   terrainSampler: {fileID: 1757276307}
+  homeBaseParkingPoint: {fileID: 96257074}
   useLocalSimulation: 1
   completedTaskColor: {r: 0.25490198, g: 0.60784316, b: 1, a: 1}
   selectedDestination: 0
@@ -41891,7 +41956,7 @@ GameObject:
   - component: {fileID: 2141647205}
   - component: {fileID: 2141647204}
   - component: {fileID: 2141647203}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: WallRight
   m_TagString: Untagged
   m_Icon: {fileID: 0}

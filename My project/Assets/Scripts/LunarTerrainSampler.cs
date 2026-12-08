@@ -78,7 +78,7 @@ private LunarNode FindSafeApproachNode(
         {
             bool blocked = Physics.CheckSphere(
                 nodePosition + Vector3.up,
-                3f,
+                4f,
                 navigationObstacleMask,
                 QueryTriggerInteraction.Ignore
             );
