@@ -45,8 +45,36 @@ bool SimulationBridge::connectToRover(const std::string &agentIP, int agentPort)
         m_node = rclcpp::Node::make_shared("lunar_rover_ui");
 
         // Publisher: Send velocity commands to ESP32 rover
+
+        // Arbiter services centralize movement authorization.
+        m_authorizeManualClient =
+            m_node->create_client<std_srvs::srv::Trigger>(
+                "/control/authorize_manual");
+
+        m_disarmClient =
+            m_node->create_client<std_srvs::srv::Trigger>(
+                "/control/disarm");
+
+        m_stopClient =
+            m_node->create_client<std_srvs::srv::Trigger>(
+                "/control/stop");
+
+        m_resetStopClient =
+            m_node->create_client<std_srvs::srv::Trigger>(
+                "/control/reset_stop");
+
+        // Forward arbiter feedback to the GUI through a Qt signal.
+        m_controlStateSub =
+            m_node->create_subscription<std_msgs::msg::String>(
+                "/control_state",
+                rclcpp::QoS(1).reliable(),
+                [this](std_msgs::msg::String::SharedPtr msg) {
+                    emit controlStateReceived(
+                        QString::fromStdString(msg->data));
+                });
+
         m_twist_pub = m_node->create_publisher<geometry_msgs::msg::Twist>(
-            "cmd_vel", rclcpp::QoS(10).reliable()
+            "/cmd_vel_manual", rclcpp::QoS(10).reliable()
         );
 
         // Subscriber: Receive odometry from ESP32 (Yahboom uses /odom_raw)
@@ -234,9 +262,15 @@ void SimulationBridge::sendVelocityCommand(double linear, double angular)
 #ifdef MICRO_ROS_SUPPORT
     if (!m_connected || !m_twist_pub) return;
 
-    // Yahboom ESP32 Rover hardware limits
-    const double MAX_LINEAR_VELOCITY = 0.5;
-    const double MAX_ANGULAR_VELOCITY = 2.0;
+    // Conservative software testing limits
+    const double MAX_LINEAR_VELOCITY = 0.10;
+    const double MAX_ANGULAR_VELOCITY = 0.30;
+
+    // Reject invalid velocity values
+    if (!std::isfinite(linear) || !std::isfinite(angular)) {
+        linear = 0.0;
+        angular = 0.0;
+    }
 
     // Clamp values to safe hardware limits
     linear = std::clamp(linear, -MAX_LINEAR_VELOCITY, MAX_LINEAR_VELOCITY);
@@ -248,11 +282,14 @@ void SimulationBridge::sendVelocityCommand(double linear, double angular)
     twist_msg->angular.z = angular;
     
     m_twist_pub->publish(std::move(twist_msg));
+    emit commandedVelocityUpdated(linear, angular);
 #endif
     
+#ifndef MICRO_ROS_SUPPORT
     m_linearVel = linear;
     m_angularVel = angular;
     emit velocityUpdated(m_linearVel, m_angularVel);
+#endif
 }
 
 void SimulationBridge::emergencyStop()
@@ -420,3 +457,110 @@ void SimulationBridge::simulationUpdateTick()
 }
 
 }
+
+
+namespace LunarRoverUI {
+
+#ifdef MICRO_ROS_SUPPORT
+
+namespace {
+
+// Shared asynchronous request handling for all arbiter services.
+void sendControlRequest(
+    SimulationBridge* bridge,
+    rclcpp::Client<std_srvs::srv::Trigger>::SharedPtr client,
+    quint64 requestId,
+    const QString& operation)
+{
+    if (!client || !client->service_is_ready()) {
+        emit bridge->controlServiceResult(
+            requestId, operation, false,
+            QStringLiteral("Arbiter service unavailable"));
+        return;
+    }
+
+    auto request =
+        std::make_shared<std_srvs::srv::Trigger::Request>();
+
+    try {
+        client->async_send_request(
+            request,
+            [bridge, requestId, operation](
+                rclcpp::Client<std_srvs::srv::Trigger>::SharedFuture future)
+            {
+                try {
+                    auto response = future.get();
+
+                    emit bridge->controlServiceResult(
+                        requestId,
+                        operation,
+                        response->success,
+                        QString::fromStdString(response->message));
+                }
+                catch (const std::exception& e) {
+                    emit bridge->controlServiceResult(
+                        requestId, operation, false,
+                        QString::fromUtf8(e.what()));
+                }
+            });
+    }
+    catch (const std::exception& e) {
+        emit bridge->controlServiceResult(
+            requestId, operation, false,
+            QString::fromUtf8(e.what()));
+    }
+}
+
+} // namespace
+
+#endif
+
+void SimulationBridge::requestManualAuthorization(quint64 requestId)
+{
+#ifdef MICRO_ROS_SUPPORT
+    sendControlRequest(this, m_authorizeManualClient,
+                       requestId, QStringLiteral("authorize_manual"));
+#else
+    emit controlServiceResult(
+        requestId, QStringLiteral("authorize_manual"),
+        false, QStringLiteral("ROS support unavailable"));
+#endif
+}
+
+void SimulationBridge::requestDisarm(quint64 requestId)
+{
+#ifdef MICRO_ROS_SUPPORT
+    sendControlRequest(this, m_disarmClient,
+                       requestId, QStringLiteral("disarm"));
+#else
+    emit controlServiceResult(
+        requestId, QStringLiteral("disarm"),
+        false, QStringLiteral("ROS support unavailable"));
+#endif
+}
+
+void SimulationBridge::requestStop(quint64 requestId)
+{
+#ifdef MICRO_ROS_SUPPORT
+    sendControlRequest(this, m_stopClient,
+                       requestId, QStringLiteral("stop"));
+#else
+    emit controlServiceResult(
+        requestId, QStringLiteral("stop"),
+        false, QStringLiteral("ROS support unavailable"));
+#endif
+}
+
+void SimulationBridge::requestResetStop(quint64 requestId)
+{
+#ifdef MICRO_ROS_SUPPORT
+    sendControlRequest(this, m_resetStopClient,
+                       requestId, QStringLiteral("reset_stop"));
+#else
+    emit controlServiceResult(
+        requestId, QStringLiteral("reset_stop"),
+        false, QStringLiteral("ROS support unavailable"));
+#endif
+}
+
+} // namespace LunarRoverUI

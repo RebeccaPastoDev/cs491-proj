@@ -11,11 +11,12 @@ find_package(Qt5 COMPONENTS Core Gui Widgets REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgproc videoio)
 find_package(rclcpp QUIET)
 find_package(std_msgs QUIET)
+find_package(std_srvs QUIET)
 find_package(nav_msgs QUIET)
 find_package(geometry_msgs QUIET)
 find_package(sensor_msgs QUIET)
 
-if(rclcpp_FOUND AND nav_msgs_FOUND AND geometry_msgs_FOUND AND sensor_msgs_FOUND)
+if(rclcpp_FOUND AND std_msgs_FOUND AND nav_msgs_FOUND AND geometry_msgs_FOUND AND sensor_msgs_FOUND AND std_srvs_FOUND)
   add_definitions(-DMICRO_ROS_SUPPORT)
   message(STATUS "ROS2 support enabled - hardware rover support available")
 else()
@@ -51,10 +52,11 @@ add_executable(${PROJECT_NAME} ${PROJECT_SOURCES})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets ${OpenCV_LIBS})
 
-if(rclcpp_FOUND AND nav_msgs_FOUND AND geometry_msgs_FOUND AND sensor_msgs_FOUND)
+if(rclcpp_FOUND AND std_msgs_FOUND AND nav_msgs_FOUND AND geometry_msgs_FOUND AND sensor_msgs_FOUND AND std_srvs_FOUND)
   target_link_libraries(${PROJECT_NAME} PRIVATE
     rclcpp::rclcpp
     std_msgs::std_msgs
+    std_srvs::std_srvs
     nav_msgs::nav_msgs
     geometry_msgs::geometry_msgs
     sensor_msgs::sensor_msgs
