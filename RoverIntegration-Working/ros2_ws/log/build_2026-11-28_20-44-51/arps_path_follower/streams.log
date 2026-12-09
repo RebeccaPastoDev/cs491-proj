@@ -1,0 +1,76 @@
+[0.554s] Invoking command in '/root/RoverIntegration-Working/ros2_ws/src/arps_path_follower': PYTHONPATH=/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/arps_path_follower build --build-base /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build install --record /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/install.log --install-scripts $base/lib/arps_path_follower --single-version-externally-managed install_data
+[0.727s] running egg_info
+[0.728s] creating ../../build/arps_path_follower/arps_path_follower.egg-info
+[0.728s] writing ../../build/arps_path_follower/arps_path_follower.egg-info/PKG-INFO
+[0.729s] writing dependency_links to ../../build/arps_path_follower/arps_path_follower.egg-info/dependency_links.txt
+[0.729s] writing entry points to ../../build/arps_path_follower/arps_path_follower.egg-info/entry_points.txt
+[0.729s] writing requirements to ../../build/arps_path_follower/arps_path_follower.egg-info/requires.txt
+[0.729s] writing top-level names to ../../build/arps_path_follower/arps_path_follower.egg-info/top_level.txt
+[0.730s] writing manifest file '../../build/arps_path_follower/arps_path_follower.egg-info/SOURCES.txt'
+[0.732s] reading manifest file '../../build/arps_path_follower/arps_path_follower.egg-info/SOURCES.txt'
+[0.733s] adding license file 'LICENSE'
+[0.733s] writing manifest file '../../build/arps_path_follower/arps_path_follower.egg-info/SOURCES.txt'
+[0.734s] running build
+[0.734s] running build_py
+[0.734s] creating /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build
+[0.735s] creating /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib
+[0.735s] creating /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.736s] copying arps_path_follower/mock_kinematics.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.736s] copying arps_path_follower/verify_ros2_pipeline.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.736s] copying arps_path_follower/arbiter_gate.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.736s] copying arps_path_follower/node.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.737s] copying arps_path_follower/controller.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.737s] copying arps_path_follower/__init__.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.737s] copying arps_path_follower/offline_demo.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.737s] copying arps_path_follower/authorize_sim.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.738s] copying arps_path_follower/mock_rover.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.738s] copying arps_path_follower/bridge_contract.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.738s] copying arps_path_follower/bridge_ros_ingress.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.738s] copying arps_path_follower/sample_mission.json -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower
+[0.739s] running install
+[0.739s] running install_lib
+[0.740s] creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.741s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/mock_kinematics.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.741s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/verify_ros2_pipeline.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.741s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/arbiter_gate.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.741s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/node.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.742s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/controller.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.742s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/__init__.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.742s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/sample_mission.json -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.742s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/offline_demo.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.743s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/authorize_sim.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.743s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/mock_rover.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.743s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/bridge_contract.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.743s] copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/bridge_ros_ingress.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower
+[0.744s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/mock_kinematics.py to mock_kinematics.cpython-310.pyc
+[0.746s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/verify_ros2_pipeline.py to verify_ros2_pipeline.cpython-310.pyc
+[0.747s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/arbiter_gate.py to arbiter_gate.cpython-310.pyc
+[0.747s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/node.py to node.cpython-310.pyc
+[0.750s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/controller.py to controller.cpython-310.pyc
+[0.751s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/__init__.py to __init__.cpython-310.pyc
+[0.751s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/offline_demo.py to offline_demo.cpython-310.pyc
+[0.752s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/authorize_sim.py to authorize_sim.cpython-310.pyc
+[0.753s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/mock_rover.py to mock_rover.cpython-310.pyc
+[0.754s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/bridge_contract.py to bridge_contract.cpython-310.pyc
+[0.755s] byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/bridge_ros_ingress.py to bridge_ros_ingress.cpython-310.pyc
+[0.756s] running install_data
+[0.756s] creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index
+[0.757s] creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index/resource_index
+[0.757s] creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index/resource_index/packages
+[0.758s] copying resource/arps_path_follower -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index/resource_index/packages
+[0.758s] copying package.xml -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower
+[0.758s] creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch
+[0.759s] copying launch/isolated_mock.launch.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch
+[0.760s] copying launch/with_official_arbiter.launch.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch
+[0.760s] copying launch/bridge_mock.launch.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch
+[0.760s] running install_egg_info
+[0.763s] Copying ../../build/arps_path_follower/arps_path_follower.egg-info to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower-0.1.0-py3.10.egg-info
+[0.766s] running install_scripts
+[0.786s] Installing authorize_sim script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower
+[0.787s] Installing bridge_ros_ingress script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower
+[0.787s] Installing mock_rover script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower
+[0.787s] Installing offline_demo script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower
+[0.787s] Installing path_follower script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower
+[0.787s] Installing verify_pipeline script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower
+[0.788s] writing list of installed files to '/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/install.log'
+[0.816s] Invoked command in '/root/RoverIntegration-Working/ros2_ws/src/arps_path_follower' returned '0': PYTHONPATH=/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/arps_path_follower build --build-base /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build install --record /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/install.log --install-scripts $base/lib/arps_path_follower --single-version-externally-managed install_data

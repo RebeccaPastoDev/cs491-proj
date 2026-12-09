@@ -1,0 +1,13 @@
+Metadata-Version: 2.1
+Name: arps-path-follower
+Version: 0.1.0
+Summary: Simulation-only sequential ROS 2 path follower with explicit authorization.
+Home-page: UNKNOWN
+Maintainer: ARPS student team
+Maintainer-email: maintainer@example.invalid
+License: MIT
+Platform: UNKNOWN
+License-File: LICENSE
+
+UNKNOWN
+

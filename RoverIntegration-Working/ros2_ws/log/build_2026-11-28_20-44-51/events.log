@@ -1,0 +1,89 @@
+[0.000000] (-) TimerEvent: {}
+[0.001059] (arps_path_follower) JobQueued: {'identifier': 'arps_path_follower', 'dependencies': OrderedDict()}
+[0.001120] (arps_path_follower) JobStarted: {'identifier': 'arps_path_follower'}
+[0.104240] (-) TimerEvent: {}
+[0.207151] (-) TimerEvent: {}
+[0.311722] (-) TimerEvent: {}
+[0.416904] (-) TimerEvent: {}
+[0.519686] (-) TimerEvent: {}
+[0.553949] (arps_path_follower) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'egg_info', '--egg-base', '../../build/arps_path_follower', 'build', '--build-base', '/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build', 'install', '--record', '/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/install.log', '--install-scripts', '$base/lib/arps_path_follower', '--single-version-externally-managed', 'install_data'], 'cwd': '/root/RoverIntegration-Working/ros2_ws/src/arps_path_follower', 'env': OrderedDict([('HOSTNAME', 'docker-desktop'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/'), ('ROS_PYTHON_VERSION', '3'), ('ROS_DISTRO', 'humble'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('LANG', 'C.UTF-8'), ('ROS_DOMAIN_ID', '20'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('PWD', '/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower'), ('LC_ALL', 'C.UTF-8'), ('PYTHONPATH', '/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('COLCON', '1')]), 'shell': False}
+[0.621843] (-) TimerEvent: {}
+[0.722563] (-) TimerEvent: {}
+[0.727837] (arps_path_follower) StdoutLine: {'line': b'running egg_info\n'}
+[0.728596] (arps_path_follower) StdoutLine: {'line': b'creating ../../build/arps_path_follower/arps_path_follower.egg-info\n'}
+[0.729347] (arps_path_follower) StdoutLine: {'line': b'writing ../../build/arps_path_follower/arps_path_follower.egg-info/PKG-INFO\n'}
+[0.729683] (arps_path_follower) StdoutLine: {'line': b'writing dependency_links to ../../build/arps_path_follower/arps_path_follower.egg-info/dependency_links.txt\n'}
+[0.730016] (arps_path_follower) StdoutLine: {'line': b'writing entry points to ../../build/arps_path_follower/arps_path_follower.egg-info/entry_points.txt\n'}
+[0.730194] (arps_path_follower) StdoutLine: {'line': b'writing requirements to ../../build/arps_path_follower/arps_path_follower.egg-info/requires.txt\n'}
+[0.730424] (arps_path_follower) StdoutLine: {'line': b'writing top-level names to ../../build/arps_path_follower/arps_path_follower.egg-info/top_level.txt\n'}
+[0.730659] (arps_path_follower) StdoutLine: {'line': b"writing manifest file '../../build/arps_path_follower/arps_path_follower.egg-info/SOURCES.txt'\n"}
+[0.733378] (arps_path_follower) StdoutLine: {'line': b"reading manifest file '../../build/arps_path_follower/arps_path_follower.egg-info/SOURCES.txt'\n"}
+[0.733817] (arps_path_follower) StdoutLine: {'line': b"adding license file 'LICENSE'\n"}
+[0.734391] (arps_path_follower) StdoutLine: {'line': b"writing manifest file '../../build/arps_path_follower/arps_path_follower.egg-info/SOURCES.txt'\n"}
+[0.734705] (arps_path_follower) StdoutLine: {'line': b'running build\n'}
+[0.734875] (arps_path_follower) StdoutLine: {'line': b'running build_py\n'}
+[0.735030] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build\n'}
+[0.735665] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib\n'}
+[0.736193] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.736707] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/mock_kinematics.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.736904] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/verify_ros2_pipeline.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.737124] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/arbiter_gate.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.737409] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/node.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.737630] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/controller.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.737938] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/__init__.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.738217] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/offline_demo.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.738404] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/authorize_sim.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.738608] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/mock_rover.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.738799] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/bridge_contract.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.739056] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/bridge_ros_ingress.py -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.739364] (arps_path_follower) StdoutLine: {'line': b'copying arps_path_follower/sample_mission.json -> /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower\n'}
+[0.739778] (arps_path_follower) StdoutLine: {'line': b'running install\n'}
+[0.740219] (arps_path_follower) StdoutLine: {'line': b'running install_lib\n'}
+[0.741078] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.741764] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/mock_kinematics.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.742031] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/verify_ros2_pipeline.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.742354] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/arbiter_gate.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.742553] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/node.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.742810] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/controller.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.743047] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/__init__.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.743255] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/sample_mission.json -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.743454] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/offline_demo.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.743684] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/authorize_sim.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.743918] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/mock_rover.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.744161] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/bridge_contract.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.744496] (arps_path_follower) StdoutLine: {'line': b'copying /root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/build/lib/arps_path_follower/bridge_ros_ingress.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower\n'}
+[0.745238] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/mock_kinematics.py to mock_kinematics.cpython-310.pyc\n'}
+[0.746719] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/verify_ros2_pipeline.py to verify_ros2_pipeline.cpython-310.pyc\n'}
+[0.747681] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/arbiter_gate.py to arbiter_gate.cpython-310.pyc\n'}
+[0.748409] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/node.py to node.cpython-310.pyc\n'}
+[0.750623] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/controller.py to controller.cpython-310.pyc\n'}
+[0.752214] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/__init__.py to __init__.cpython-310.pyc\n'}
+[0.752469] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/offline_demo.py to offline_demo.cpython-310.pyc\n'}
+[0.752997] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/authorize_sim.py to authorize_sim.cpython-310.pyc\n'}
+[0.753808] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/mock_rover.py to mock_rover.cpython-310.pyc\n'}
+[0.754572] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/bridge_contract.py to bridge_contract.cpython-310.pyc\n'}
+[0.756092] (arps_path_follower) StdoutLine: {'line': b'byte-compiling /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower/bridge_ros_ingress.py to bridge_ros_ingress.cpython-310.pyc\n'}
+[0.756751] (arps_path_follower) StdoutLine: {'line': b'running install_data\n'}
+[0.756904] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index\n'}
+[0.757621] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index/resource_index\n'}
+[0.758138] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index/resource_index/packages\n'}
+[0.758780] (arps_path_follower) StdoutLine: {'line': b'copying resource/arps_path_follower -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/ament_index/resource_index/packages\n'}
+[0.759067] (arps_path_follower) StdoutLine: {'line': b'copying package.xml -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower\n'}
+[0.759346] (arps_path_follower) StdoutLine: {'line': b'creating /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch\n'}
+[0.760494] (arps_path_follower) StdoutLine: {'line': b'copying launch/isolated_mock.launch.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch\n'}
+[0.760720] (arps_path_follower) StdoutLine: {'line': b'copying launch/with_official_arbiter.launch.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch\n'}
+[0.760902] (arps_path_follower) StdoutLine: {'line': b'copying launch/bridge_mock.launch.py -> /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/share/arps_path_follower/launch\n'}
+[0.761090] (arps_path_follower) StdoutLine: {'line': b'running install_egg_info\n'}
+[0.764461] (arps_path_follower) StdoutLine: {'line': b'Copying ../../build/arps_path_follower/arps_path_follower.egg-info to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/python3.10/site-packages/arps_path_follower-0.1.0-py3.10.egg-info\n'}
+[0.767498] (arps_path_follower) StdoutLine: {'line': b'running install_scripts\n'}
+[0.786655] (arps_path_follower) StdoutLine: {'line': b'Installing authorize_sim script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower\n'}
+[0.787568] (arps_path_follower) StdoutLine: {'line': b'Installing bridge_ros_ingress script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower\n'}
+[0.787825] (arps_path_follower) StdoutLine: {'line': b'Installing mock_rover script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower\n'}
+[0.788034] (arps_path_follower) StdoutLine: {'line': b'Installing offline_demo script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower\n'}
+[0.788174] (arps_path_follower) StdoutLine: {'line': b'Installing path_follower script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower\n'}
+[0.788360] (arps_path_follower) StdoutLine: {'line': b'Installing verify_pipeline script to /root/RoverIntegration-Working/ros2_ws/install/arps_path_follower/lib/arps_path_follower\n'}
+[0.788803] (arps_path_follower) StdoutLine: {'line': b"writing list of installed files to '/root/RoverIntegration-Working/ros2_ws/build/arps_path_follower/install.log'\n"}
+[0.817135] (arps_path_follower) CommandEnded: {'returncode': 0}
+[0.822928] (-) TimerEvent: {}
+[0.840530] (arps_path_follower) JobEnded: {'identifier': 'arps_path_follower', 'rc': 0}
+[0.841709] (-) EventReactorShutdown: {}

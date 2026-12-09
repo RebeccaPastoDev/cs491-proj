@@ -1,0 +1,8 @@
+[console_scripts]
+authorize_sim = arps_path_follower.authorize_sim:main
+bridge_ros_ingress = arps_path_follower.bridge_ros_ingress:main
+mock_rover = arps_path_follower.mock_rover:main
+offline_demo = arps_path_follower.offline_demo:main
+path_follower = arps_path_follower.node:main
+verify_pipeline = arps_path_follower.verify_ros2_pipeline:main
+
