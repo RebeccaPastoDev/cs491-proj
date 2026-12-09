@@ -1,0 +1,21 @@
+# Unity generated folders
+/UnityProject/Library/
+/UnityProject/Temp/
+/UnityProject/Logs/
+/UnityProject/UserSettings/
+/UnityProject/Obj/
+/UnityProject/Build/
+/UnityProject/Builds/
+
+# Visual Studio generated files
+/UnityProject/.vs/
+/UnityProject/*.csproj
+/UnityProject/*.sln
+/UnityProject/*.slnx
+/UnityProject/*.suo
+/UnityProject/*.user
+
+# Python generated files
+.venv/
+__pycache__/
+*.pyc
